@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Personal data — never push these
+seed.js
+seed.json
+build_seed.py

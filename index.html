@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>try{var m=localStorage.getItem("mr_motion_mode");if(m!=="full"&&m!=="reduced"&&m!=="off")m="full";document.documentElement.dataset.motion=m;}catch(e){document.documentElement.dataset.motion="full";}</script>
+<title>Marine Records</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230a2540'/%3E%3Cpath d='M16 8v17M10 14h12M11 19a5 5 0 0 0 10 0M8 23c3 3 5 4 8 4s5-1 8-4' stroke='%2386efac' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='7' r='2' fill='%2349d4e6'/%3E%3C/svg%3E">
+
+<style>
+:root{
+  color-scheme: light dark;
+  --font: "Hanken Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ink: #0a2540;
+  --ink-2: #354b61;
+  --muted: #526379;
+  --navy: #0a2540;
+  --navy-2: #123a63;
+  --navy-deep: #05172b;
+  --canvas: #f6f9fc;
+  --canvas-2: #eef3fa;
+  --surface: #ffffff;
+  --surface-2: #f8fbff;
+  --glass: rgba(255,255,255,.88);
+  --glass-border: #e4eaf3;
+  --glass-highlight: rgba(255,255,255,.9);
+  --line: #eef1f6;
+  --line-strong: #e0e6ef;
+  --accent: #1fb84d;
+  --accent-2: #49d4e6;
+  --accent-mint: #86efac;
+  --action: #076240;
+  --action-hover: #064e36;
+  --accent-soft: rgba(31,184,77,.10);
+  --accent-ink: #076240;
+  --good: #076240;
+  --good-bg: #e5f7ec;
+  --warn: #824407;
+  --warn-bg: #fdf0d7;
+  --soon: #9a3d04;
+  --soon-bg: #ffe7cf;
+  --bad: #a22532;
+  --bad-bg: #fce6e9;
+  --na-bg: #eef2f8;
+  --sh-xs: 0 1px 2px rgba(10,37,64,.06), inset 0 1px 0 rgba(255,255,255,.8);
+  --sh-sm: 0 1px 2px rgba(10,37,64,.04), 0 6px 18px -10px rgba(10,37,64,.12), inset 0 1px 0 rgba(255,255,255,.9);
+  --sh-md: 0 2px 4px rgba(10,37,64,.04), 0 22px 44px -22px rgba(10,37,64,.22), 0 8px 18px -12px rgba(10,37,64,.10), inset 0 1px 0 rgba(255,255,255,.95);
+  --sh-raised: 0 10px 24px -12px rgba(10,37,64,.28), 0 2px 4px rgba(10,37,64,.06), inset 0 1px 0 rgba(255,255,255,1);
+  --ease: cubic-bezier(.22,1,.36,1);
+  --icon-bg: linear-gradient(160deg,#ffffff 0%,#eaf6ee 55%,#d4f2de 100%);
+  --icon-fg: #076240;
+  --icon-sh: 0 8px 16px -8px rgba(31,184,77,.35), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(7,98,64,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ink:#eaf2fb; --ink-2:#c6d5e6; --muted:#93a8bf;
+    --canvas:#061629; --canvas-2:#0b2140; --surface:#0d2340; --surface-2:#0a1d36;
+    --glass:rgba(9,25,46,.88); --glass-border:rgba(134,239,172,.12); --glass-highlight:rgba(255,255,255,.08);
+    --line:rgba(148,184,222,.12); --line-strong:rgba(148,184,222,.22);
+    --accent:#2fd465; --accent-ink:#86efac; --accent-soft:rgba(47,212,101,.15);
+    --good:#6ee7a0; --good-bg:rgba(31,184,77,.18);
+    --warn:#fbbf24; --warn-bg:rgba(245,158,11,.17);
+    --soon:#fb923c; --soon-bg:rgba(249,115,22,.18);
+    --bad:#fb7185; --bad-bg:rgba(244,63,94,.18);
+    --na-bg:rgba(148,163,184,.14);
+    --sh-xs:0 1px 2px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05);
+    --sh-sm:0 10px 26px -14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05);
+    --sh-md:0 26px 50px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06);
+    --sh-raised:0 12px 26px -12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07);
+    --icon-bg:linear-gradient(160deg,#17456c 0%,#0e3a32 100%);
+    --icon-fg:#86efac;
+    --icon-sh:0 8px 18px -8px rgba(0,0,0,.6), inset 0 1px 0 rgba(134,239,172,.25), inset 0 -1px 0 rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{font:100%/1.5 var(--font); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; font-optical-sizing:auto}
+body{
+  margin:0; color:var(--ink-2);
+  background:
+    radial-gradient(1100px 480px at 85% -6%, rgba(73,212,230,.08), transparent 65%),
+    radial-gradient(900px 480px at 8% -8%, rgba(31,184,77,.08), transparent 60%),
+    var(--canvas);
+  font-size:.875rem; line-height:1.5;
+}
+h1,h2,h3{color:var(--ink); letter-spacing:-.025em; line-height:1.18; font-weight:700}
+a{color:var(--accent-ink)}
+
+/* Sticky chrome */
+.chrome{
+  position:sticky; top:0; z-index:50;
+  background:var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-bottom:1px solid var(--glass-border);
+  box-shadow: 0 8px 30px -22px rgba(10,37,64,.22);
+  padding: 13px clamp(16px,3vw,36px) 0;
+}
+.topbar{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1460px;margin:0 auto 12px}
+.brand{display:flex;gap:13px;align-items:center;min-width:0}
+.brand-icon{
+  width:44px;height:44px;border-radius:13px;flex:none;
+  display:grid;place-items:center;color:#86efac;
+  background:linear-gradient(150deg,#1d4f82 0%,#0a2540 55%,#063d29 100%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 22px -10px rgba(10,37,64,.6), 0 0 0 1px rgba(10,37,64,.12), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 4px rgba(0,0,0,.25);
+  transform:perspective(300px) rotateX(6deg) rotateY(-8deg);
+}
+.brand-icon svg{width:23px;height:23px;filter:drop-shadow(0 2px 4px rgba(134,239,172,.3))}
+header h1{margin:0;font-size:clamp(1.22rem,2.2vw,1.5rem);letter-spacing:-.028em;line-height:1.1;font-weight:750;color:var(--ink)}
+header .sub{color:var(--muted);font-size:.78rem;letter-spacing:.005em;margin-top:3px;max-width:640px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.status-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  background:var(--good-bg);color:var(--good);font-size:.72rem;font-weight:700;letter-spacing:.01em;
+  box-shadow:inset 0 0 0 1px rgba(31,184,77,.18), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.status-chip .dot{width:7px;height:7px;border-radius:50%;background:#1fb84d;box-shadow:0 0 0 3px rgba(31,184,77,.18)}
+
+/* Bevelled 3D buttons */
+button,.btn{
+  font:inherit; font-weight:700; font-size:.8125rem; letter-spacing:.002em;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  background:linear-gradient(180deg,#164673 0%,#0a2540 100%);
+  color:#fff; border:1px solid rgba(10,37,64,.85);
+  padding:8px 15px; border-radius:10px; cursor:pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(0,0,0,.22), 0 10px 22px -12px rgba(10,37,64,.55);
+  transition: transform .18s var(--ease), box-shadow .22s var(--ease), background .18s ease, filter .18s ease;
+  -webkit-tap-highlight-color: transparent; text-decoration:none;
+}
+button:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 16px 28px -12px rgba(10,37,64,.5)}
+button:active,.btn:active{transform:translateY(0);box-shadow:inset 0 2px 5px rgba(0,0,0,.25), 0 3px 8px -6px rgba(10,37,64,.4);transition-duration:60ms}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-within{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(31,184,77,.2)}
+button.secondary,.btn.secondary{
+  background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);
+  color:var(--ink); border-color:var(--line-strong);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 0 var(--line-strong), 0 8px 16px -12px rgba(10,37,64,.2);
+}
+button.secondary:hover,.btn.secondary:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,1), 0 3px 0 var(--line-strong), 0 12px 20px -12px rgba(10,37,64,.25)}
+button.secondary:active,.btn.secondary:active{transform:translateY(1px);box-shadow:inset 0 1px 3px rgba(10,37,64,.1), 0 1px 0 var(--line-strong)}
+button.danger{
+  background:linear-gradient(180deg,#d63c4e 0%,#a22532 100%); color:#fff; border-color:#8f1f2a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 10px 20px -10px rgba(162,37,50,.55);
+}
+.table-wrap button.small.danger{
+  background:var(--bad-bg); color:var(--bad); border-color:transparent;
+  box-shadow:inset 0 0 0 1px rgba(162,37,50,.12);
+}
+.table-wrap button.small.danger:hover{box-shadow:inset 0 0 0 1px rgba(162,37,50,.3)}
+button.small{padding:5px 10px;font-size:.74rem;border-radius:8px}
+
+/* Segmented nav */
+nav{
+  position:relative; display:flex; gap:3px; max-width:max-content; margin:0 auto;
+  padding:5px; border-radius:13px 13px 0 0;
+  background:var(--canvas-2);
+  border:1px solid var(--line-strong); border-bottom:none;
+  box-shadow: inset 0 2px 5px rgba(10,37,64,.06);
+  overflow-x:auto; scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  position:relative; z-index:1; background:transparent; color:var(--muted);
+  border:none; border-radius:9px; padding:8px 17px; font-size:.8125rem; font-weight:700;
+  white-space:nowrap; box-shadow:none; display:inline-flex;
+}
+nav button:hover{color:var(--ink);filter:none;transform:none;box-shadow:none}
+nav button.active{color:var(--ink);font-weight:750}
+nav button:active{transform:none}
+.nav-indicator{
+  position:absolute; top:5px; bottom:5px; left:0; width:0; z-index:0;
+  border-radius:9px;
+  background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);
+  border:1px solid var(--line-strong);
+  box-shadow: 0 4px 12px -4px rgba(10,37,64,.18), inset 0 1px 0 #fff;
+  transition: transform .38s var(--ease), width .38s var(--ease);
+  pointer-events:none;
+}
+
+main{padding:22px clamp(16px,3vw,36px) 48px;max-width:1500px;margin:0 auto}
+.tab{display:none}
+.tab.active{display:block;animation:tabIn .3s var(--ease) both}
+@keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* =========================================================
+   Hero: deep navy + 3D orb + floating 3D cards (MailStrike)
+   ========================================================= */
+.hero{
+  position:relative; overflow:hidden;
+  border-radius:26px; padding:38px 40px 64px;
+  margin-bottom:22px;
+  display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); gap:28px; align-items:center;
+  background:
+    radial-gradient(760px 460px at 82% 38%, rgba(31,184,77,.22), rgba(10,37,64,0) 68%),
+    radial-gradient(560px 380px at 60% 90%, rgba(73,212,230,.14), rgba(10,37,64,0) 70%),
+    linear-gradient(135deg,#0d2d4f 0%,#081f38 48%,#051629 100%);
+  color:#e8f2ff;
+  border:1px solid rgba(134,239,172,.18);
+  box-shadow:
+    0 34px 70px -28px rgba(6,25,48,.6),
+    0 14px 30px -18px rgba(6,25,48,.45),
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(0,0,0,.3);
+  isolation:isolate;
+}
+.hero-grid-bg{
+  position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.34;
+  background-image:
+    linear-gradient(rgba(134,239,172,.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(134,239,172,.12) 1px, transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse 85% 80% at 72% 45%, #000 15%, transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 85% 80% at 72% 45%, #000 15%, transparent 75%);
+}
+.hero::after{
+  content:""; position:absolute; left:-10%; right:-10%; bottom:-90px; height:230px; z-index:-1; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(134,239,172,.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(134,239,172,.18) 1px, transparent 1px);
+  background-size:46px 32px;
+  transform:perspective(420px) rotateX(62deg); transform-origin:center top;
+  mask-image:linear-gradient(to bottom, transparent, #000 35%, transparent 92%);
+  -webkit-mask-image:linear-gradient(to bottom, transparent, #000 35%, transparent 92%);
+}
+.hero-copy{position:relative; z-index:3; max-width:580px}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:.72rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:#86efac; margin-bottom:14px;
+  padding:6px 12px; border-radius:999px;
+  background:rgba(134,239,172,.09);
+  border:1px solid rgba(134,239,172,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 6px 20px -8px rgba(31,184,77,.4);
+}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:#86efac;box-shadow:0 0 10px #86efac}
+.hero-title{
+  color:#fff !important; margin:0 0 14px;
+  font-size:clamp(2rem, 3.6vw, 3.15rem); line-height:1.05; font-weight:800; letter-spacing:-.038em;
+  text-shadow:0 2px 30px rgba(0,0,0,.25);
+}
+.hero-title span{
+  background:linear-gradient(92deg,#86efac 0%,#49d4e6 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero-sub{color:#c4d4e6; font-size:1rem; line-height:1.55; margin:0 0 22px; max-width:500px}
+.hero-cta{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.btn-mint{
+  background:linear-gradient(180deg,#86efac 0%,#5be39a 100%);
+  color:#0a2540; border:1px solid rgba(134,239,172,.7);
+  padding:12px 22px; border-radius:11px; font-size:.94rem; font-weight:800;
+  box-shadow:
+    rgba(255,255,255,.45) 0 1px 0 inset,
+    rgba(150,245,195,.35) 0 0 0 1px inset,
+    rgba(31,184,77,.55) 0 14px 32px -12px,
+    rgba(0,0,0,.3) 0 4px 10px -6px;
+}
+.btn-mint:hover{transform:translateY(-2px);filter:brightness(1.03);box-shadow:rgba(255,255,255,.5) 0 1px 0 inset, rgba(31,184,77,.7) 0 20px 40px -12px}
+.btn-glass{
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));
+  color:#eef7ff; border:1px solid rgba(255,255,255,.2);
+  padding:12px 20px; border-radius:11px; font-size:.92rem; font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 10px 24px -14px rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.btn-glass:hover{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 16px 30px -14px rgba(0,0,0,.55)}
+.hero-meta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:20px;font-size:.76rem;color:#9fb8d2;font-weight:600}
+.hero-meta span{display:inline-flex;align-items:center;gap:6px}
+.hero-meta i{color:rgba(134,239,172,.5);font-style:normal}
+
+/* 3D stage */
+.hero-stage{position:relative; height:380px; z-index:2; perspective:1200px; transform-style:preserve-3d}
+.orb-wrap{position:absolute; left:50%; top:48%; width:300px; height:300px; transform:translate(-50%,-50%); pointer-events:none}
+.orb-css{
+  position:absolute; inset:26px; border-radius:50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255,255,255,.9) 0%, rgba(134,239,172,.85) 10%, rgba(31,184,77,.92) 34%, rgba(7,98,64,.96) 62%, rgba(4,35,28,1) 100%);
+  box-shadow:
+    inset -24px -28px 48px rgba(2,20,16,.75),
+    inset 12px 14px 28px rgba(220,255,232,.35),
+    0 0 60px rgba(31,184,77,.45),
+    0 0 130px rgba(73,212,230,.25);
+}
+#orbCanvas{position:absolute; inset:-14%; width:128%; height:128%; display:block}
+.orbit-ring{
+  position:absolute; left:50%; top:48%; border-radius:50%; pointer-events:none;
+  border:1px solid rgba(134,239,172,.22);
+  box-shadow:0 0 24px rgba(31,184,77,.12), inset 0 0 24px rgba(73,212,230,.08);
+}
+.orbit-ring.r1{width:360px;height:360px;margin:-180px 0 0 -180px; transform:rotateX(64deg) rotateZ(-18deg); border-color:rgba(134,239,172,.35)}
+.orbit-ring.r2{width:430px;height:430px;margin:-215px 0 0 -215px; transform:rotateX(70deg) rotateZ(24deg); border-style:dashed; border-color:rgba(73,212,230,.22)}
+
+.float-card{
+  position:absolute; z-index:4;
+  background:linear-gradient(160deg, rgba(255,255,255,.98) 0%, rgba(240,250,245,.96) 100%);
+  color:#0a2540; border-radius:16px; padding:13px 15px;
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:
+    0 26px 46px -16px rgba(0,8,20,.62),
+    0 8px 18px -10px rgba(31,184,77,.35),
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(10,37,64,.06);
+  transform-style:preserve-3d;
+  will-change:transform;
+  animation:floaty 6.5s ease-in-out infinite;
+}
+.float-card::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:radial-gradient(180px circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.85), transparent 65%);
+  opacity:.65; mix-blend-mode:soft-light;
+}
+.fc-nre{left:-2%; top:2%; width:218px; animation-delay:-1.2s}
+.fc-ship{right:-2%; bottom:3%; width:238px; animation-delay:-3.8s}
+.fc-doc{left:2%; bottom:13%; width:auto; max-width:218px; padding:10px 13px; animation-delay:-2.4s}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -9px}}
+.fc-head{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.66rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:#526379}
+.fc-num{font-size:1.65rem; font-weight:800; letter-spacing:-.035em; color:#0a2540; line-height:1.1; margin-top:6px; font-variant-numeric:tabular-nums}
+.fc-sub{font-size:.73rem; color:#354b61; margin-top:4px; line-height:1.35; font-weight:600}
+.fc-row{display:flex; align-items:center; gap:10px; margin-top:8px}
+.fc-ring{
+  width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center;
+  background:conic-gradient(#1fb84d calc(var(--pct,0)*1%), #e5edf5 0);
+  box-shadow:0 4px 10px -4px rgba(31,184,77,.5), inset 0 1px 2px rgba(10,37,64,.12);
+}
+.fc-ring > span{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.62rem;font-weight:800;color:#076240;box-shadow:inset 0 1px 2px rgba(10,37,64,.08)}
+.mini-tile{
+  width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(150deg,#2b8a57,#076240);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 12px -6px rgba(7,98,64,.7);
+}
+.mini-tile svg{width:19px;height:19px}
+.fc-pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:.66rem;font-weight:800;background:#e5f7ec;color:#076240}
+.fc-pill.warn{background:#fdf0d7;color:#824407}
+.fc-pill.bad{background:#fce6e9;color:#a22532}
+.fc-bar{height:6px;border-radius:99px;background:#e6eef6;margin-top:10px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(10,37,64,.12)}
+.fc-bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5be39a,#1fb84d);box-shadow:0 0 8px rgba(31,184,77,.45)}
+
+/* KPI cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;margin-bottom:20px}
+#tab-dashboard .cards{position:relative;z-index:5;margin-top:-46px;padding:0 16px}
+.card,.panel{
+  background:var(--surface); border:1px solid var(--line-strong);
+  border-radius:18px; box-shadow:var(--sh-sm);
+}
+.card{
+  position:relative; padding:18px 20px;
+  box-shadow:var(--sh-raised);
+  transition:box-shadow .25s var(--ease), transform .25s var(--ease), border-color .2s ease;
+  transform-style:preserve-3d;
+}
+.card:hover{box-shadow:0 26px 48px -22px rgba(10,37,64,.26), 0 6px 16px -10px rgba(10,37,64,.12), inset 0 1px 0 #fff; border-color:rgba(31,184,77,.35)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-icon{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;
+  background:var(--icon-bg); color:var(--icon-fg); box-shadow:var(--icon-sh);
+}
+.card-icon svg{width:19px;height:19px}
+.card .label{font-size:.69rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-top:12px}
+.card .value{font-size:2.05rem;font-weight:800;color:var(--ink);letter-spacing:-.04em;line-height:1.08;margin-top:6px;font-variant-numeric:tabular-nums}
+.card .value.good{color:var(--good)} .card .value.warn{color:var(--warn)} .card .value.bad{color:var(--bad)}
+.card .note{font-size:.76rem;color:var(--muted);margin-top:7px;font-variant-numeric:tabular-nums;font-weight:500}
+.good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+
+/* Panels */
+.panel{padding:20px 22px;margin-bottom:18px;box-shadow:var(--sh-sm);position:relative;min-width:0}
+.panel h2{margin:0 0 12px;font-size:1.0625rem;display:flex;align-items:center;gap:11px;letter-spacing:-.02em}
+.panel h2.no-ico{display:block}
+.h-ico{
+  width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:var(--icon-bg); color:var(--icon-fg); box-shadow:var(--icon-sh);
+}
+.h-ico svg{width:18px;height:18px}
+.panel h3{margin:0 0 8px;font-size:.875rem;font-weight:700}
+
+.row{display:flex;gap:11px;flex-wrap:wrap;align-items:end}
+.field{display:flex;flex-direction:column;gap:5px;min-width:140px}
+.field label{font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+input,select,textarea{
+  font:inherit;font-size:.84rem;font-weight:500; padding:8px 11px;
+  border:1px solid var(--line-strong); border-radius:10px;
+  background:var(--surface); color:var(--ink);
+  box-shadow:inset 0 1px 3px rgba(10,37,64,.05);
+  transition:border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+input:hover,select:hover,textarea:hover{border-color:#c9d5e4}
+input:focus,select:focus,textarea:focus{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 4px rgba(31,184,77,.16);outline:none}
+input:disabled{opacity:.5;cursor:not-allowed}
+input[type="date"]{min-width:152px}
+input[type="file"]{padding:6px 9px;background:var(--surface-2)}
+textarea{min-width:260px;min-height:38px}
+
+/* Tables */
+.table-wrap{overflow:auto;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{
+  font-size:.68rem;font-weight:800;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;
+  background:var(--surface-2);position:sticky;top:0;z-index:2;
+  box-shadow:0 1px 0 var(--line-strong);
+}
+tbody td{color:var(--ink-2)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background-color 120ms ease}
+tbody tr:hover td{background:rgba(31,184,77,.05)}
+tfoot th{background:var(--surface-2);color:var(--ink);font-size:.75rem}
+
+.pill{
+  display:inline-block;padding:3px 10px;border-radius:999px;
+  font-size:.69rem;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(10,37,64,.05);
+}
+.pill.ok{background:var(--good-bg);color:var(--good)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.soon{background:var(--soon-bg);color:var(--soon)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.na{background:var(--na-bg);color:var(--muted)}
+
+/* 3D NRE progress bar */
+.nre-meter{margin:14px 0 10px}
+.nre-meter-top{display:flex;justify-content:space-between;align-items:baseline;font-size:.76rem;font-weight:700;color:var(--ink-2);margin-bottom:7px}
+.nre-track{
+  height:16px;border-radius:999px;background:var(--na-bg);
+  box-shadow:inset 0 2px 4px rgba(10,37,64,.16), inset 0 -1px 0 rgba(255,255,255,.7), 0 1px 0 rgba(255,255,255,.8);
+  overflow:hidden; position:relative;
+}
+.nre-fill{
+  height:100%;border-radius:999px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#86efac 0%,#2cc963 48%,#15a343 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 3px rgba(7,98,64,.35), 0 2px 8px rgba(31,184,77,.4);
+  transition:width .5s var(--ease);
+}
+.nre-fill.warn{background:linear-gradient(180deg,#fcd34d 0%,#f59e0b 60%,#d97706 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 3px rgba(130,68,7,.35)}
+.nre-fill::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(-55deg, rgba(255,255,255,.22) 0 8px, transparent 8px 16px);
+}
+
+.muted{color:var(--muted)}
+.banner{
+  padding:12px 15px;border-radius:13px;margin-bottom:14px;font-size:.82rem;
+  display:flex;align-items:baseline;gap:8px;font-weight:600;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+}
+.banner.warn{background:var(--warn-bg);color:var(--warn);border:1px solid rgba(245,158,11,.3)}
+.banner.bad{background:var(--bad-bg);color:var(--bad);border:1px solid rgba(162,37,50,.25)}
+.banner.good{background:var(--good-bg);color:var(--good);border:1px solid rgba(31,184,77,.28)}
+.banner a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.toolbar{display:flex;gap:12px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}
+.toolbar h2{margin-bottom:4px}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;align-items:start}
+.hr{height:1px;background:var(--line);margin:15px 0}
+.smallnote{font-size:.77rem;color:var(--muted);line-height:1.5}
+#dashVoyage,#dashNre{font-size:.85rem;color:var(--ink-2);line-height:1.65}
+.right{text-align:right}
+.nowrap{white-space:nowrap}
+.footer{font-size:.74rem;color:var(--muted);padding:6px 16px 28px;text-align:center}
+.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--na-bg);padding:1px 5px;border-radius:4px;font-size:.75rem}
+
+/* Modal sheets: crisp scrim, NO blur on background (never freezes/obscures context) */
+#modalScrim{
+  position:fixed;inset:0;z-index:90;display:none;
+  background:rgba(5,23,43,.42);
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  animation:scrimIn .18s ease both;
+}
+#modalScrim.open{display:block}
+@keyframes scrimIn{from{opacity:0}to{opacity:1}}
+body.modal-open{overflow:hidden}
+.form-modal{
+  display:none; position:fixed; z-index:100;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(980px,calc(100vw - 32px)); max-height:calc(100vh - 48px); overflow:auto;
+  margin:0; padding:24px 26px;
+  background:var(--surface); color:var(--ink-2);
+  border:1px solid var(--line-strong);
+  border-radius:22px;
+  box-shadow:
+    0 40px 90px -20px rgba(5,23,43,.45),
+    0 18px 36px -18px rgba(5,23,43,.35),
+    0 0 0 1px rgba(10,37,64,.08),
+    inset 0 1px 0 rgba(255,255,255,.8);
+}
+.form-modal.open{display:block;animation:sheetIn .28s var(--ease) both}
+.form-modal h2{padding-right:36px;margin-bottom:16px}
+.form-modal input,.form-modal select,.form-modal textarea{background:var(--surface-2)}
+@keyframes sheetIn{
+  from{opacity:0;transform:translate(-50%,-47%) scale(.96) perspective(1200px) rotateX(4deg)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1) perspective(1200px) rotateX(0)}
+}
+.modal-close{
+  position:absolute;top:16px;right:16px;width:30px;height:30px;padding:0;
+  border-radius:50%;background:var(--na-bg);color:var(--muted);
+  font-size:1.1rem;line-height:1;display:grid;place-items:center;border:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 1px 2px rgba(10,37,64,.1);
+}
+.modal-close:hover{color:var(--ink);filter:none;transform:none}
+.form-modal .row + .row{margin-top:12px}
+
+@media (max-width:1180px){
+  .hero{grid-template-columns:minmax(0,1fr); padding:32px 28px 62px}
+  .hero-copy{max-width:640px}
+  .hero-stage{height:330px; max-width:600px; width:100%; margin:0 auto}
+  .fc-nre{left:2%; top:0}
+  .fc-ship{right:2%; bottom:2%}
+  .fc-doc{left:6%; bottom:16%}
+}
+@media (max-width:680px){
+  .hero{padding:24px 18px 24px; border-radius:20px; gap:16px}
+  #tab-dashboard .cards{margin-top:14px;padding:0}
+  .hero-title{font-size:1.85rem}
+  .hero-sub{font-size:.88rem; margin-bottom:16px}
+  .hero-meta{gap:8px; font-size:.68rem; margin-top:14px}
+  .hero-stage{height:280px}
+  .orb-wrap{width:205px;height:205px}
+  .orbit-ring.r1{width:238px;height:238px;margin:-119px 0 0 -119px}
+  .orbit-ring.r2{display:none}
+  .fc-nre{left:0;top:0;width:166px;padding:10px 11px}
+  .fc-ship{right:0;bottom:0;width:186px;padding:10px 11px}
+  .fc-doc{display:none}
+  .fc-num{font-size:1.2rem}
+  .fc-ring{width:34px;height:34px}
+  .fc-ring > span{width:25px;height:25px;font-size:.52rem}
+  .panel{padding:16px}
+}
+html[data-motion="reduced"], html[data-motion="off"]{scroll-behavior:auto !important}
+html[data-motion="reduced"] .tab.active, html[data-motion="off"] .tab.active,
+html[data-motion="reduced"] .form-modal.open, html[data-motion="off"] .form-modal.open{animation:none}
+html[data-motion="reduced"] #modalScrim.open, html[data-motion="off"] #modalScrim.open{animation:none}
+html[data-motion="off"] button, html[data-motion="off"] .btn, html[data-motion="off"] .nav-indicator,
+html[data-motion="off"] .card, html[data-motion="off"] .nre-fill{transition:background-color 120ms ease, border-color 120ms ease}
+html[data-motion="off"] button:hover, html[data-motion="off"] .btn:hover,
+html[data-motion="off"] button.secondary:hover, html[data-motion="off"] .card:hover{transform:none}
+html[data-motion="off"] button:active, html[data-motion="off"] .btn:active{transform:none}
+@media (prefers-reduced-transparency: reduce){
+  .chrome,.btn-glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast: more){
+  .chrome,.form-modal{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .card,.panel,.table-wrap,input,select{border-color:var(--ink)}
+  .muted,.field label{color:var(--ink-2)}
+}
+
+</style>
+
+<style id="motionCss">
+/* ============ Dynamism & 3D network motion layer ============ */
+:root{--spring:cubic-bezier(.2,1.28,.35,1)}
+.nav-indicator{transition:transform .58s var(--spring), width .58s var(--spring)}
+button,.btn{transition:transform .36s var(--spring), box-shadow .24s var(--ease), background .18s ease, filter .18s ease}
+button:active,.btn:active{transition-duration:.06s}
+
+/* Live UTC ship's clock */
+.utc-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+  background:linear-gradient(180deg,#133d68 0%,#0a2540 100%);color:#86efac;
+  font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.03em;
+  border:1px solid rgba(134,239,172,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 6px 14px -8px rgba(10,37,64,.65);
+}
+.utc-chip b{color:#eafff2;font-weight:800}
+.utc-lbl{opacity:.75;font-size:.66rem}
+.utc-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80;animation:utcBeat 2s ease-in-out infinite}
+@keyframes utcBeat{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(74,222,128,.55)}50%{opacity:.65;box-shadow:0 0 0 5px rgba(74,222,128,0)}}
+.eyebrow-dot{animation:utcBeat 2.4s ease-in-out infinite}
+
+/* Isometric 3D floor + SVG network layer */
+.hero-copy{position:relative;z-index:3}
+.hero-floor{position:absolute;left:0;right:0;bottom:0;width:100%;height:205px;z-index:1;pointer-events:none;opacity:.95;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 100%)}
+.hero-net{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.net-line{fill:none;stroke:rgba(134,239,172,.2);stroke-width:1.4;transition:stroke .3s ease}
+.net-flow{fill:none;stroke:rgba(134,239,172,.42);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:2 12}
+.route-hot .net-line{stroke:rgba(134,239,172,.68);stroke-width:2.2}
+.route-hot .net-flow{stroke:#86efac}
+.net-tail{fill:none;stroke:#4ade80;stroke-width:3;stroke-linecap:round}
+
+/* Satellites orbiting the globe */
+.sat{position:absolute;left:50%;top:48%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;z-index:2;pointer-events:none;background:radial-gradient(circle at 35% 35%,#fff,#4ade80 60%);box-shadow:0 0 14px 3px rgba(74,222,128,.6);will-change:transform}
+.sat.s2{background:radial-gradient(circle at 35% 35%,#fff,#49d4e6 60%);box-shadow:0 0 14px 3px rgba(73,212,230,.55)}
+.sat.s3{width:8px;height:8px;background:#86efac;box-shadow:0 0 10px 2px rgba(134,239,172,.6)}
+
+/* 4-node floating card constellation around the orb */
+.hero-stage{height:400px}
+.orb-wrap{top:46%}
+.orbit-ring.r1,.orbit-ring.r2,.sat{top:46%}
+.float-card{
+  animation:none;cursor:pointer;
+  transform-origin:center center;
+  transition:box-shadow .25s ease, border-color .25s ease;
+}
+.float-card:hover{border-color:rgba(52,211,153,.9)}
+.float-card:focus-visible{outline:none;box-shadow:0 0 0 3px #4ade80, 0 26px 46px -16px rgba(0,8,20,.62)}
+.float-card::after{
+  content:"";position:absolute;inset:-2px;border-radius:18px;pointer-events:none;z-index:5;
+  border:2px solid #34d399;
+  box-shadow:0 0 34px rgba(52,211,153,.85), 0 0 12px rgba(52,211,153,.6), inset 0 0 24px rgba(52,211,153,.32);
+  opacity:var(--ig,0);
+}
+.float-card .mini-tile{transform:scale(calc(1 + var(--ig,0) * .2))}
+.fc-nre{left:-2%;top:-3%;width:206px}
+.fc-sea{right:-2%;top:2%;width:204px}
+.fc-doc{left:0;bottom:4%;width:186px}
+.fc-ship{right:-2%;bottom:-2%;width:228px}
+.fc-sea-num{font-size:1.28rem;letter-spacing:-.03em}
+.fc-bar > i{transition:width .7s var(--ease)}
+
+/* 3D tilt + glare on KPI cards */
+.card{
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));
+  transform-origin:center center;
+  transition:transform .32s var(--spring), box-shadow .25s var(--ease), border-color .2s ease;
+}
+.card:hover{--ty:-4px}
+.card.tilting{transition:box-shadow .25s var(--ease), border-color .2s ease}
+.card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(280px circle at var(--gx,50%) var(--gy,0%), rgba(74,222,128,.2), rgba(255,255,255,.14) 38%, transparent 70%);
+  opacity:var(--glare,0);transition:opacity .25s ease;
+}
+.card:hover{--glare:1}
+.nre-fill::after{inset:0 -40px;background:repeating-linear-gradient(90deg, rgba(255,255,255,.24) 0 8px, transparent 8px 20px);animation:barStripes 1.1s linear infinite}
+@keyframes barStripes{from{transform:skewX(-35deg) translateX(0)}to{transform:skewX(-35deg) translateX(20px)}}
+.nre-fill{transform-origin:left center}
+.fc-ring{transition:box-shadow .3s ease}
+
+/* Table row entrance flash + pulse */
+@keyframes rowFlash{0%{background-color:rgba(74,222,128,.28)}100%{background-color:transparent}}
+tbody tr.row-flash td{animation:rowFlash 1.5s ease-out}
+
+/* Modal spring (WAAPI animates independent translate/scale so centering is untouched) */
+.form-modal.open{animation:none}
+
+/* Toast notifications */
+.mr-toast-wrap{position:fixed;right:20px;bottom:20px;z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:min(360px,calc(100vw - 40px))}
+.mr-toast{
+  display:flex;align-items:center;gap:10px;padding:11px 15px;border-radius:13px;
+  background:linear-gradient(160deg,#123a63 0%,#081f38 100%);color:#eaf2fb;font-size:.82rem;font-weight:600;
+  border:1px solid rgba(134,239,172,.35);
+  box-shadow:0 20px 40px -14px rgba(5,23,43,.55), inset 0 1px 0 rgba(255,255,255,.14), 0 0 24px -8px rgba(74,222,128,.4);
+}
+.mr-toast .t-ico{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,#86efac,#4ade80);color:#062c1b;font-weight:900;font-size:.85rem;box-shadow:0 4px 10px -3px rgba(74,222,128,.6)}
+
+@media (max-width:1180px){
+  .hero-stage{height:355px;max-width:620px}
+  .fc-nre{left:0;top:0}
+  .fc-sea{right:0;top:3%}
+  .fc-doc{left:1%;bottom:3%}
+  .fc-ship{right:0;bottom:0}
+}
+@media (max-width:680px){
+  .utc-chip{padding:5px 9px;font-size:.66rem;gap:5px}
+  .hero-stage{height:290px}
+  .float-card .mini-tile{display:none}
+  .fc-nre{left:0;top:0;width:160px;padding:9px 11px}
+  .fc-sea{display:block;right:0;top:2%;width:152px;padding:9px 11px}
+  .fc-doc{display:none}
+  .fc-ship{left:0;right:0;margin:0 auto;bottom:0;width:214px;padding:9px 11px}
+  .fc-sea-num{font-size:1.12rem}
+  .hero-floor{height:140px;opacity:.65}
+}
+@media (max-width:390px){
+  .fc-nre{width:148px}.fc-sea{width:140px}
+  .utc-lbl{display:none}
+}
+.motion-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.9);color:var(--ink);border:1px solid var(--line-strong);
+  font-size:.72rem;font-weight:800;letter-spacing:.02em;text-transform:none;box-shadow:0 3px 8px -4px rgba(10,37,64,.2);
+}
+.motion-chip:hover{transform:translateY(-1px);border-color:rgba(31,184,77,.5);background:#fff}
+.motion-chip svg{width:14px;height:14px;color:#16a34a}
+html[data-motion="reduced"] .utc-dot, html[data-motion="reduced"] .eyebrow-dot, html[data-motion="reduced"] .nre-fill::after,
+html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot, html[data-motion="off"] .nre-fill::after{animation:none !important}
+html[data-motion="reduced"] .card, html[data-motion="off"] .card{transform:none !important}
+html[data-motion="reduced"] .card::after, html[data-motion="off"] .card::after{display:none}
+html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shadow:none}
+</style>
+</head>
+<body>
+<div id="modalScrim" aria-hidden="true"></div>
+<div class="chrome">
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v12"/><path d="M5 13h14"/><path d="M7 13a5 5 0 0 0 10 0"/><path d="M4 18c2 2 4 3 8 3s6-1 8-3"/></svg>
+        </div>
+        <div style="min-width:0">
+          <h1>Marine Records</h1>
+          <div class="sub" id="headerSub">Personal seafarer record — documents, sea service, travel &amp; tax-residency days</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="motion-chip" id="motionToggle" title="Animation level — click to switch On / Reduced / Off" aria-label="Toggle animation level">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h8l-1 8 10-12h-8z"/></svg>
+          <span id="motionToggleLabel">Motion: On</span>
+        </button>
+        <span class="utc-chip" title="Live Coordinated Universal Time (ship's clock)"><span class="utc-dot"></span><b id="utcClock">--:--:--</b><span class="utc-lbl">UTC</span></span>
+        <span class="status-chip" title="Data is stored locally on this device"><span class="dot"></span>Offline · Local</span>
+        <button class="secondary" onclick="exportData()">Export backup</button>
+        <label class="btn secondary" style="margin:0;cursor:pointer">Import backup<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"></label>
+      </div>
+    </div>
+  </header>
+  <nav id="nav">
+    <div class="nav-indicator" id="navIndicator"></div>
+    <button class="active" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard</button>
+    <button data-tab="documents" onclick="showTab('documents')">Documents</button>
+    <button data-tab="sailing" onclick="showTab('sailing')">Sailing Experience</button>
+    <button data-tab="travel" onclick="showTab('travel')">Travel / NRE Days</button>
+    <button data-tab="settings" onclick="showTab('settings')">Settings</button>
+  </nav>
+</div>
+<main>
+
+<div id="tab-dashboard" class="tab active">
+  <section class="hero" id="dashHero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <canvas class="hero-floor" id="floorCanvas" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> Seafarer Command Deck</div>
+      <h2 class="hero-title">Every voyage, document<br><span>and day ashore.</span></h2>
+      <p class="hero-sub" id="heroSub">Personal marine record — offline, private, on any OS.</p>
+      <div class="hero-cta">
+        <button class="btn-mint" type="button" onclick="openVoyForm()">+ Log a voyage</button>
+        <button class="btn-glass" type="button" onclick="openDocForm()">+ Upload document</button>
+      </div>
+      <div class="hero-meta">
+        <span>6 / 3 / 1-month expiry alerts</span><i>•</i>
+        <span>FY-overlap NRE split</span><i>•</i>
+        <span>100% offline · any OS</span>
+      </div>
+    </div>
+    <div class="hero-stage" id="heroStage">
+      <svg class="hero-net" id="heroNet" aria-hidden="true"></svg>
+      <div class="orbit-ring r1"></div>
+      <div class="orbit-ring r2"></div>
+      <div class="orb-wrap">
+        <div class="orb-css"></div>
+        <canvas id="orbCanvas"></canvas>
+      </div>
+      <i class="sat s1" aria-hidden="true"></i><i class="sat s2" aria-hidden="true"></i><i class="sat s3" aria-hidden="true"></i>
+      <div class="float-card fc-nre" id="heroNreCard" role="button" tabindex="0" data-goto="travel" aria-label="Tax residency days — open Travel / NRE Days"></div>
+      <div class="float-card fc-sea" id="heroSeaCard" role="button" tabindex="0" data-goto="sailing" aria-label="Sea service — open Sailing Experience"></div>
+      <div class="float-card fc-ship" id="heroShipCard" role="button" tabindex="0" data-goto="sailing" aria-label="Latest voyage — open Sailing Experience"></div>
+      <div class="float-card fc-doc" id="heroDocCard" role="button" tabindex="0" data-goto="documents" aria-label="Document alerts — open Documents"></div>
+    </div>
+  </section>
+  <div class="cards" id="dashCards"></div>
+  <div id="dashAlerts"></div>
+  <div class="split">
+    <div class="panel">
+      <h2>Documents expiring soon (≤ 6 months)</h2>
+      <div class="table-wrap"><table id="dashDocs"><thead><tr><th>Document</th><th>No.</th><th>Expiry</th><th>Days left</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="panel">
+      <h2>Current / last voyage</h2>
+      <div id="dashVoyage" class="smallnote">No voyages.</div>
+      <div class="hr"></div>
+      <h2>Tax / residency day counter</h2>
+      <div id="dashNre" class="smallnote">Configure in Settings.</div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-documents" class="tab">
+  <div class="panel">
+    <div class="toolbar">
+      <div>
+        <h2 style="margin:0">Documents</h2>
+        <div class="smallnote">Early warning when expiry is near: ≤ 6 months, ≤ 3 months, ≤ 1 month. "Unlimited" docs never alarm.</div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Filter</label>
+          <select id="docFilter" onchange="renderDocuments()">
+            <option value="all">All</option>
+            <option value="action">Needs attention (≤ 6 months / expired)</option>
+            <option value="expired">Expired</option>
+            <option value="1m">≤ 1 month</option>
+            <option value="3m">≤ 3 months</option>
+            <option value="6m">≤ 6 months</option>
+            <option value="ok">OK</option>
+            <option value="unlimited">Unlimited / NA</option>
+          </select>
+        </div>
+        <button onclick="openDocForm()">+ Add document</button>
+      </div>
+    </div>
+    <div id="docBanner"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Document</th><th>Number</th><th>Issued</th><th>Validity (yrs)</th><th>Expiry</th><th>Days left</th><th>Status</th><th></th></tr></thead>
+      <tbody id="docBody"></tbody>
+    </table></div>
+  </div>
+  <div class="panel form-modal" id="docFormPanel" role="dialog" aria-modal="true">
+    <h2 id="docFormTitle">Add document</h2>
+    <input type="hidden" id="docId">
+    <div class="row">
+      <div class="field" style="min-width:260px"><label>Document name</label><input id="docName"></div>
+      <div class="field"><label>Number</label><input id="docNumber"></div>
+      <div class="field"><label>Issued</label><input id="docIssued" type="date" onchange="autoExpiry()"></div>
+      <div class="field"><label>Validity (years)</label><input id="docValidity" type="number" step="0.1" min="0" oninput="autoExpiry()"></div>
+      <div class="field"><label>Expiry</label><input id="docExpiry" type="date"></div>
+      <div class="field"><label>Unlimited / no expiry</label><select id="docUnlimited" onchange="toggleUnlimited()"><option value="no">No</option><option value="yes">Yes</option></select></div>
+      <div class="field" style="min-width:260px"><label>Notes</label><input id="docNotes"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="field" style="min-width:280px"><label>Attach latest document (PDF / image)</label><input id="docFile" type="file" accept=".pdf,image/*"></div>
+      <div class="field"><label>Current attached file</label><div id="docFileCurrent" class="smallnote" style="padding:6px 0">None</div></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button onclick="saveDoc()">Save</button>
+      <button class="secondary" onclick="closeDocForm()">Cancel</button>
+    </div>
+    <div class="smallnote" style="margin-top:8px">Tip: set Issued + Validity to auto-calculate Expiry; you can still override Expiry manually.</div>
+  </div>
+</div>
+
+<div id="tab-sailing" class="tab">
+  <div class="panel">
+    <div class="toolbar">
+      <div>
+        <h2 style="margin:0">Sailing Experience</h2>
+        <div class="smallnote">Every rank and vessel type in one place. Days are calculated from sign-on/sign-off (inclusive) but can be overridden.</div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Ship type</label><select id="voyTypeFilter" onchange="renderVoyages()"></select></div>
+        <div class="field"><label>Rank</label><select id="voyRankFilter" onchange="renderVoyages()"></select></div>
+        <div class="field"><label>Company</label><select id="voyCompanyFilter" onchange="renderVoyages()"></select></div>
+        <div class="field"><label>Search</label><input id="voySearch" placeholder="Ship, IMO, call sign…" oninput="renderVoyages()"></div>
+        <button onclick="openVoyForm()">+ Add voyage</button>
+      </div>
+    </div>
+    <div id="voyFilterInfo" class="smallnote" style="margin-bottom:10px"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Ship</th><th>Type</th><th>IMO</th><th>Official No</th><th>Call Sign</th><th>Rank</th><th>Company</th><th>Signed on</th><th>Signed off</th><th>Days</th><th></th></tr></thead>
+      <tbody id="voyBody"></tbody>
+    </table></div>
+  </div>
+  <div class="panel">
+    <h2>Career summary (auto-calculated)</h2>
+    <div class="smallnote" style="margin-bottom:12px">Totals across all voyages, grouped by rank, ship type and company — whatever you record. Years = 365 days, months = 30 days.</div>
+    <div class="summary-grid">
+      <div><h3 style="margin:0 0 8px">Total sailing</h3><div class="table-wrap"><table><thead><tr><th>Period</th><th class="right">Total days</th><th class="right">Y</th><th class="right">M</th><th class="right">D</th></tr></thead><tbody id="summaryTotal"></tbody></table></div></div>
+      <div><h3 style="margin:0 0 8px">By rank</h3><div class="table-wrap"><table><thead><tr><th>Rank</th><th class="right">Days</th><th class="right">Y</th><th class="right">M</th><th class="right">D</th></tr></thead><tbody id="summaryRank"></tbody></table></div></div>
+      <div><h3 style="margin:0 0 8px">By ship type</h3><div class="table-wrap"><table><thead><tr><th>Ship type</th><th class="right">Days</th><th class="right">Y</th><th class="right">M</th><th class="right">D</th></tr></thead><tbody id="summaryType"></tbody></table></div></div>
+      <div><h3 style="margin:0 0 8px">By company</h3><div class="table-wrap"><table><thead><tr><th>Company</th><th class="right">Days</th><th class="right">Y</th><th class="right">M</th><th class="right">D</th></tr></thead><tbody id="summaryCompanyBody"></tbody></table></div></div>
+    </div>
+  </div>
+  <div class="panel form-modal" id="voyFormPanel" role="dialog" aria-modal="true">
+    <h2 id="voyFormTitle">Add voyage</h2>
+    <input type="hidden" id="voyId">
+    <div class="row">
+      <div class="field" style="min-width:220px"><label>Ship name</label><input id="voyShip"></div>
+      <div class="field"><label>Ship type</label><input id="voyType" placeholder="Bulk carrier / Container / Oil tanker / …" list="voyTypeOptions"></div>
+      <datalist id="voyTypeOptions"></datalist>
+      <div class="field"><label>IMO No</label><input id="voyImo"></div>
+      <div class="field"><label>Official No</label><input id="voyOfficial"></div>
+      <div class="field"><label>Call sign</label><input id="voyCall"></div>
+      <div class="field"><label>Rank</label><input id="voyRank" placeholder="Master / Chief Engineer / AB / …" list="voyRankOptions"></div>
+      <datalist id="voyRankOptions"></datalist>
+      <div class="field"><label>Company</label><div style="display:flex;gap:6px"><select id="voyCompany"></select><button class="secondary small" onclick="addCompanyPrompt()" type="button">+ New</button></div></div>
+      <div class="field"><label>Signed on</label><input id="voyOn" type="date" onchange="autoVoyDays()"></div>
+      <div class="field"><label>Signed off</label><input id="voyOff" type="date" onchange="autoVoyDays()"></div>
+      <div class="field"><label>Days</label><input id="voyDays" type="number" min="0"></div>
+      <div class="field" style="min-width:260px"><label>Notes</label><input id="voyNotes"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button onclick="saveVoy()">Save</button>
+      <button class="secondary" onclick="closeVoyForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="tab-travel" class="tab">
+  <div class="panel">
+    <div class="toolbar">
+      <div>
+        <h2 style="margin:0">Travel / presence record</h2>
+        <div class="smallnote">Entry and exit dates count as inside the country. Days outside = days strictly between departure and arrival.</div>
+      </div>
+      <div class="row">
+        <button onclick="openTravelForm()">+ Add trip</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>FY</th><th>Ship / Trip</th><th>Sign on</th><th>Sign off</th><th>Departure (exit)</th><th>Arrival (entry)</th><th>Days outside</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="travelBody"></tbody>
+    </table></div>
+  </div>
+
+  <div class="split">
+    <div class="panel">
+      <h2>Tax / residency day counter</h2>
+      <div class="smallnote" style="margin-bottom:10px">For countries with a day-outside rule (e.g. India NRE: &gt;= 184 days outside India in a financial year, Apr 1–Mar 31). If your country has no such rule, disable it in Settings.</div>
+      <div class="row" style="margin-bottom:10px">
+        <div class="field"><label>Financial / tax year</label><select id="nreYear" onchange="renderNre()"></select></div>
+        <div class="field"><label>As of date</label><input id="nreAsOf" type="date" onchange="renderNre()"></div>
+      </div>
+      <div id="nreBox"></div>
+    </div>
+    <div class="panel">
+      <h2>How the count works</h2>
+      <div class="smallnote">
+        <ul style="margin:6px 0 0 18px;padding:0">
+          <li><b>Inside country:</b> departure day and arrival day (per your rule).</li>
+          <li><b>Outside day:</b> a calendar day strictly between departure and arrival.</li>
+          <li><b>Open trip</b> (no arrival yet): counted up to "As of date" (today by default).</li>
+          <li><b>FY split:</b> a trip spanning a year boundary is counted only for days that fall inside the selected year.</li>
+          <li>You can override "Days outside" on a row; the counter shows both the manual row value and the calculated value.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel form-modal" id="travelFormPanel" role="dialog" aria-modal="true">
+    <h2 id="travelFormTitle">Add trip</h2>
+    <input type="hidden" id="trId">
+    <div class="row">
+      <div class="field"><label>Financial year label</label><input id="trFy" placeholder="2026-2027"></div>
+      <div class="field" style="min-width:220px"><label>Ship / trip</label><input id="trShip"></div>
+      <div class="field"><label>Sign on</label><input id="trOn" type="date"></div>
+      <div class="field"><label>Sign off</label><input id="trOff" type="date"></div>
+      <div class="field"><label>Departure (exit country)</label><input id="trDep" type="date" onchange="autoTravelDays()"></div>
+      <div class="field"><label>Arrival (entry country)</label><input id="trArr" type="date" onchange="autoTravelDays()"></div>
+      <div class="field"><label>Days outside (auto)</label><input id="trDays" type="number" min="0"></div>
+      <div class="field" style="min-width:260px"><label>Notes</label><input id="trNotes"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button onclick="saveTravel()">Save</button>
+      <button class="secondary" onclick="closeTravelForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="tab-settings" class="tab">
+  <div class="panel">
+    <h2>Profile</h2>
+    <div class="row">
+      <div class="field" style="min-width:220px"><label>Name</label><input id="setName"></div>
+      <div class="field"><label>Rank</label><input id="setRank"></div>
+      <div class="field"><label>Nationality</label><input id="setNat"></div>
+      <div class="field"><label>Home country</label><input id="setCountry" placeholder="e.g. India"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Tax / residency rule</h2>
+    <div class="smallnote" style="margin-bottom:10px">Set the rule your country uses to decide tax residency / NRE status based on days outside. Turn it off if no rule applies.</div>
+    <div class="row">
+      <div class="field"><label>Rule enabled</label><select id="setRuleEnabled"><option value="yes">Yes</option><option value="no">No (no rule applies)</option></select></div>
+      <div class="field" style="min-width:220px"><label>Rule name</label><input id="setRuleName" placeholder="NRE (India)"></div>
+      <div class="field"><label>Country</label><input id="setRuleCountry" placeholder="India"></div>
+      <div class="field"><label>Required days outside</label><input id="setRuleDays" type="number" min="0" placeholder="183"></div>
+      <div class="field"><label>Year type</label>
+        <select id="setRuleYear">
+          <option value="FY-APR-MAR">Financial year (Apr 1 – Mar 31) — India</option>
+          <option value="CAL-JAN-DEC">Calendar year (Jan 1 – Dec 31)</option>
+          <option value="FY-JUL-JUN">Financial year (Jul 1 – Jun 30)</option>
+          <option value="FY-OCT-SEP">Financial year (Oct 1 – Sep 30)</option>
+        </select>
+      </div>
+      <div class="field"><label>Entry/exit days count as</label>
+        <select id="setRuleCountAs">
+          <option value="inside">Inside country (excluded from outside days)</option>
+          <option value="outside">Outside country (counted as outside days)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="field" style="min-width:min(420px,100%);flex:1"><label>Notes</label><input id="setRuleNotes" placeholder="Any details about the rule"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button onclick="saveSettings()">Save settings</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Companies</h2>
+    <div class="smallnote" style="margin-bottom:8px">Used in Sailing Experience. Add the companies you sail with.</div>
+    <div id="companyList"></div>
+    <div class="row" style="margin-top:10px">
+      <div class="field"><label>New company</label><input id="newCompany"></div>
+      <button onclick="addCompanyFromSettings()">Add</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Data</h2>
+    <div class="smallnote">Data is stored locally in this browser (localStorage). Use Export backup to keep a file copy you can move between computers/browsers.</div>
+    <div class="row" style="margin-top:10px">
+      <button class="secondary" onclick="exportData()">Export backup (JSON)</button>
+      <button class="secondary" onclick="resetToSeed()">Load seed data</button>
+      <button class="danger" onclick="clearAll()">Start fresh (new user)</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="panel form-modal" id="docHistoryPanel" role="dialog" aria-modal="true" style="width:min(760px,calc(100vw - 32px))">
+  <h2 id="docHistoryTitle">Document history</h2>
+  <div id="docHistoryBody"></div>
+  <div class="row" style="margin-top:14px"><button class="secondary" onclick="closeAllForms()">Close</button></div>
+</div>
+
+</main>
+<script src="seed.js"></script>
+<script src="app.js"></script>
+<script src="earth.js"></script>
+<script src="design3d.js"></script>
+<div class="footer">Marine Records v1 — self-contained offline app. Data stays in your browser; export a JSON backup to move between devices. Dates shown as DD-MMM-YYYY.</div>

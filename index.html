@@ -851,13 +851,11 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
     <input type="hidden" id="voyId">
     <div class="row">
       <div class="field" style="min-width:220px"><label>Ship name</label><input id="voyShip"></div>
-      <div class="field"><label>Ship type</label><input id="voyType" placeholder="Bulk carrier / Container / Oil tanker / …" list="voyTypeOptions"></div>
-      <datalist id="voyTypeOptions"></datalist>
+      <div class="field"><label>Ship type</label><select id="voyType" onchange="toggleVoyOther('voyType')"></select><input id="voyTypeOther" placeholder="Type your own ship type" style="display:none;margin-top:6px"></div>
       <div class="field"><label>IMO No</label><input id="voyImo"></div>
       <div class="field"><label>Official No</label><input id="voyOfficial"></div>
       <div class="field"><label>Call sign</label><input id="voyCall"></div>
-      <div class="field"><label>Rank</label><input id="voyRank" placeholder="Master / Chief Engineer / AB / …" list="voyRankOptions"></div>
-      <datalist id="voyRankOptions"></datalist>
+      <div class="field"><label>Rank</label><select id="voyRank" onchange="toggleVoyOther('voyRank')"></select><input id="voyRankOther" placeholder="Type your own rank" style="display:none;margin-top:6px"></div>
       <div class="field"><label>Company</label><div style="display:flex;gap:6px"><select id="voyCompany"></select><button class="secondary small" onclick="addCompanyPrompt()" type="button">+ New</button></div></div>
       <div class="field"><label>Signed on</label><input id="voyOn" type="date" onchange="autoVoyDays()"></div>
       <div class="field"><label>Signed off</label><input id="voyOff" type="date" onchange="autoVoyDays()"></div>
@@ -894,7 +892,7 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
       <div class="smallnote" style="margin-bottom:10px">For countries with a day-outside rule (e.g. India NRE: &gt;= 184 days outside India in a financial year, Apr 1–Mar 31). If your country has no such rule, disable it in Settings.</div>
       <div class="row" style="margin-bottom:10px">
         <div class="field"><label>Financial / tax year</label><select id="nreYear" onchange="renderNre()"></select></div>
-        <div class="field"><label>As of date</label><input id="nreAsOf" type="date" onchange="renderNre()"></div>
+        <div class="field"><label>Checked up to (default: FY end)</label><div style="display:flex;gap:6px"><input id="nreAsOf" type="date" onchange="renderNre()" style="flex:1;min-width:0"><button type="button" class="secondary small" onclick="document.getElementById('nreAsOf').value='';renderNre()" title="Reset to end of financial year">FY end</button></div></div>
       </div>
       <div id="nreBox"></div>
     </div>
@@ -904,7 +902,8 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
         <ul style="margin:6px 0 0 18px;padding:0">
           <li><b>Inside country:</b> departure day and arrival day (per your rule).</li>
           <li><b>Outside day:</b> a calendar day strictly between departure and arrival.</li>
-          <li><b>Open trip</b> (no arrival yet): counted up to "As of date" (today by default).</li>
+          <li><b>Default checking date:</b> the end of the selected financial year (31 March for Apr–Mar). Switching years updates it automatically; pick any date or click <b>FY end</b> to override.</li>
+          <li><b>Open trip</b> (no arrival/sign-off yet): counted up to the checking date.</li>
           <li><b>FY split:</b> a trip spanning a year boundary is counted only for days that fall inside the selected year.</li>
           <li>You can override "Days outside" on a row; the counter shows both the manual row value and the calculated value.</li>
         </ul>
@@ -916,7 +915,7 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
     <h2 id="travelFormTitle">Add trip</h2>
     <input type="hidden" id="trId">
     <div class="row">
-      <div class="field"><label>Financial year label</label><input id="trFy" placeholder="2026-2027"></div>
+      <div class="field"><label>Financial year label</label><input id="trFy" list="trFyYears" placeholder="2026-2027" autocomplete="off"><datalist id="trFyYears"></datalist></div>
       <div class="field" style="min-width:220px"><label>Ship / trip</label><input id="trShip"></div>
       <div class="field"><label>Sign on</label><input id="trOn" type="date"></div>
       <div class="field"><label>Sign off</label><input id="trOff" type="date"></div>

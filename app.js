@@ -1,5 +1,25 @@
 /* Marine Records - single-file offline app. Data in localStorage. */
 const STORE_KEY = 'marine_records_v1';
+// Internationally accepted (STCW-style) rank & vessel-type vocabularies
+const STANDARD_RANKS=['Master','Chief Officer','2nd Officer','3rd Officer','Deck Cadet','Chief Engineer','2nd Engineer','3rd Engineer','4th Engineer','5th Engineer','Junior Engineer','Engine Cadet','Trainee Marine Engineer','Electro-Technical Officer (ETO)','Bosun','Able Seafarer Deck (AB)','Ordinary Seafarer (OS)','Able Seafarer Engine (ATE)','Oiler','Wiper','Fitter','Pumpman','Chief Cook','Steward / 2nd Cook','Messman'];
+const STANDARD_SHIP_TYPES=['Crude Oil Tanker','Oil Tanker','Products Tanker','Chemical Tanker','Oil/Chem Tanker','LPG Tanker','LNG Tanker','Bulk Carrier','Container Ship','General Cargo','Multipurpose (MPP)','Reefer (Refrigerated Cargo)','Cement Carrier','Ro-Ro','Car Carrier (PCC)','Heavy Lift','Offshore Supply Vessel (OSV)','Platform Supply Vessel','Dive Support Vessel','Anchor Handling Tug Supply (AHTS)','Firefighting Vessel (FFV)','Crew Boat','Tugboat','Dredger','Cable Layer','Drillship','FPSO','Floating Crane','Research Vessel','Passenger Ferry / Cruise'];
+const RANK_ALIAS={'2e':'2nd Engineer','3e':'3rd Engineer','4e':'4th Engineer','5e':'5th Engineer','ce':'Chief Engineer','c/e':'Chief Engineer','c/o':'Chief Officer','2/o':'2nd Officer','3/o':'3rd Officer','master':'Master','capt':'Master','captain':'Master','bosun':'Bosun','boatswain':'Bosun','ab':'Able Seafarer Deck (AB)','os':'Ordinary Seafarer (OS)','ate':'Able Seafarer Engine (ATE)','eto':'Electro-Technical Officer (ETO)','tme':'Trainee Marine Engineer'};
+const TYPE_ALIAS={'bulk':'Bulk Carrier','bulker':'Bulk Carrier','container':'Container Ship','containership':'Container Ship','containervessel':'Container Ship','oil':'Oil Tanker','oiltanker':'Oil Tanker','crude':'Crude Oil Tanker','crudeoil':'Crude Oil Tanker','product':'Products Tanker','products':'Products Tanker','producttanker':'Products Tanker','chemical':'Chemical Tanker','chem':'Chemical Tanker','chemicaltanker':'Chemical Tanker','oil/chem':'Oil/Chem Tanker','oilchem':'Oil/Chem Tanker','oiltanker/chemical':'Oil/Chem Tanker','lpg':'LPG Tanker','lpgtanker':'LPG Tanker','lng':'LNG Tanker','lngtanker':'LNG Tanker','generalcargo':'General Cargo','gecargo':'General Cargo','multipurpose':'Multipurpose (MPP)','mpp':'Multipurpose (MPP)','reefer':'Reefer (Refrigerated Cargo)','refrigeratedcargo':'Reefer (Refrigerated Cargo)','cement':'Cement Carrier','cementcarrier':'Cement Carrier','roro':'Ro-Ro','carcarrier':'Car Carrier (PCC)','pcc':'Car Carrier (PCC)','osv':'Offshore Supply Vessel (OSV)','offshore':'Offshore Supply Vessel (OSV)','offshipsupply':'Offshore Supply Vessel (OSV)','tug':'Tugboat','tugboat':'Tugboat','fpso':'FPSO','dredger':'Dredger','drillship':'Drillship','cablelayer':'Cable Layer','heavylift':'Heavy Lift','hlv':'Heavy Lift','ferry':'Passenger Ferry / Cruise','cruise':'Passenger Ferry / Cruise','passengervessel':'Passenger Ferry / Cruise','researchvessel':'Research Vessel'};
+const enumKey=s=>String(s??'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+function normalizeEnum(value, standard, alias){
+  const v=String(value??'').trim(); if(!v) return v;
+  if(standard.includes(v)) return v;
+  const kv=enumKey(v);
+  for(const a in alias) if(enumKey(a)===kv) return alias[a];
+  return v; // unknown value: keep as-is (still selectable as a data-specific option)
+}
+function normalizeVoyageNames(st){
+  for(const v of (st.voyages||[])){
+    v.rank=normalizeEnum(v.rank,STANDARD_RANKS,RANK_ALIAS);
+    v.type=normalizeEnum(v.type,STANDARD_SHIP_TYPES,TYPE_ALIAS);
+  }
+}
+
 let state = load();
 
 function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : 'id-'+Math.random().toString(36).slice(2)+Date.now()); }
@@ -14,6 +34,7 @@ function num(v){ if(v===null||v===undefined||v==='') return null; const n=Number
 function defaultState(){
   const seed = window.SEED_DATA ? structuredClone(window.SEED_DATA) : {profile:{name:'',rank:'',nationality:'',country:''},taxRule:{country:'India',name:'NRE (India)',requiredDaysOutside:184,yearType:'FY-APR-MAR',entryExitCountAs:'inside',enabled:true,notes:''},companies:[],documents:[],voyages:[],travels:[]};
   seed.version=1;
+  normalizeVoyageNames(seed);
   return seed;
 }
 function load(){
@@ -26,6 +47,7 @@ function migrate(s){
   s.taxRule=s.taxRule||{country:s.profile.country||'India',name:'NRE (India)',requiredDaysOutside:184,yearType:'FY-APR-MAR',entryExitCountAs:'inside',enabled:true,notes:''};
   s.companies=s.companies||['Other'];
   s.documents=s.documents||[]; s.voyages=s.voyages||[]; s.travels=s.travels||[];
+  normalizeVoyageNames(s);
   return s;
 }
 function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ console.warn('Storage unavailable (offline file mode?):', e.message); } }
@@ -197,7 +219,7 @@ function renderDashboard(){
   const m3=docs.filter(d=>d._s.key==='3m').length;
   const m6=docs.filter(d=>d._s.key==='6m').length;
   const currentVoy = [...state.voyages].sort((a,b)=>(b.signOn||'').localeCompare(a.signOn||''))[0];
-  const nre = calcNre(currentTaxYear(), todayISO());
+  const nre = calcNre(currentTaxYear(), fyEndDate(currentTaxYear()));
   const totalSeaDays=state.voyages.reduce((s,v)=>s+(Number(v.days)||0),0);
   const cards=[
     {icon:'shield', label:'Documents needing attention', value:expired+m1+m3+m6, num:expired+m1+m3+m6, note:`Expired ${expired} · ≤1m ${m1} · ≤3m ${m3} · ≤6m ${m6}`, cls:(expired+m1)>0?'bad':(m3+m6)>0?'warn':'good'},
@@ -377,25 +399,52 @@ function setSelectOptions(id, options, allLabel, includeBlank){
   const sel=document.getElementById(id); if(!sel) return;
   const cur=sel.value;
   sel.innerHTML=`<option value="__all__">${esc(allLabel)}</option>`
-    + (includeBlank?'<option value="">(Not set)</option>':'')
+    + (includeBlank?'<option value="__unset__">(Not set)</option>':'')
     + options.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');
   sel.value = cur && [...sel.options].some(o=>o.value===cur) ? cur : '__all__';
 }
+function enumDataVals(field){
+  return [...new Set(state.voyages.map(v=>(v[field]||'').trim()).filter(Boolean))];
+}
+function enumMerged(standard, field){
+  return [...standard, ...enumDataVals(field).filter(x=>!standard.includes(x)).sort((a,b)=>a.localeCompare(b))];
+}
 function renderVoyageCompanyFilters(){
-  setSelectOptions('voyTypeFilter', distinct('type'), 'All ship types', true);
-  setSelectOptions('voyRankFilter', distinct('rank'), 'All ranks', true);
-  const companies=[...new Set([...state.companies, ...distinct('company')])].sort((a,b)=>a.localeCompare(b));
-  setSelectOptions('voyCompanyFilter', companies, 'All companies', true);
-  const dlT=document.getElementById('voyTypeOptions'), dlR=document.getElementById('voyRankOptions');
-  if(dlT) dlT.innerHTML=distinct('type').map(t=>`<option value="${esc(t)}">`).join('');
-  if(dlR) dlR.innerHTML=distinct('rank').map(r=>`<option value="${esc(r)}">`).join('');
+  const hasUnset=f=>state.voyages.some(v=>!(v[f]||'').trim());
+  setSelectOptions('voyTypeFilter', enumMerged(STANDARD_SHIP_TYPES,'type'), 'All ship types', hasUnset('type'));
+  setSelectOptions('voyRankFilter', enumMerged(STANDARD_RANKS,'rank'), 'All ranks', hasUnset('rank'));
+  const companies=[...new Set([...state.companies, ...enumDataVals('company')])].sort((a,b)=>a.localeCompare(b));
+  setSelectOptions('voyCompanyFilter', companies, 'All companies', hasUnset('company'));
+}
+// Voyage form dropdowns: standard vocab + any data-specific values + free "Other…" entry
+function fillEnumSelect(selId, otherId, standard, currentValue){
+  const sel=document.getElementById(selId); if(!sel) return;
+  const field=selId==='voyRank'?'rank':'type';
+  const opts=enumMerged(standard, field);
+  sel.innerHTML=`<option value="">(select ${field})</option>`
+    +opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')
+    +`<option value="__other__">Other (type below)…</option>`;
+  const other=document.getElementById(otherId);
+  if(currentValue && !opts.includes(currentValue)){ sel.value='__other__'; if(other) other.value=currentValue; }
+  else { sel.value=currentValue||''; if(other) other.value=''; }
+  toggleVoyOther(selId);
+}
+function toggleVoyOther(selId){
+  const sel=document.getElementById(selId);
+  const other=document.getElementById(selId==='voyRank'?'voyRankOther':'voyTypeOther');
+  if(other) other.style.display=(sel&&sel.value==='__other__')?'':'none';
+}
+function enumValue(selId, otherId){
+  const sel=document.getElementById(selId);
+  if(!sel||sel.value!=='__other__') return sel?sel.value.trim():'';
+  return document.getElementById(otherId).value.trim();
 }
 function voyageFiltered(){
   const tf=document.getElementById('voyTypeFilter')?.value||'__all__';
   const rf=document.getElementById('voyRankFilter')?.value||'__all__';
   const cf=document.getElementById('voyCompanyFilter')?.value||'__all__';
   const q=(document.getElementById('voySearch')?.value||'').trim().toLowerCase();
-  const match=(val,sel)=> sel==='__all__' || (val||'').trim()===sel;
+  const match=(val,sel)=> sel==='__all__' || (sel==='__unset__' ? !(val||'').trim() : (val||'').trim()===sel);
   return state.voyages.filter(v=> match(v.type,tf) && match(v.rank,rf) && match(v.company,cf)
     && (!q || [v.ship,v.type,v.rank,v.company,v.imo,v.officialNo,v.callSign,v.notes].some(x=>String(x||'').toLowerCase().includes(q))));
 }
@@ -439,11 +488,11 @@ function openVoyForm(v){
   document.getElementById('voyFormTitle').textContent=v?'Edit voyage':'Add voyage';
   document.getElementById('voyId').value=v?.id||'';
   document.getElementById('voyShip').value=v?.ship||'';
-  document.getElementById('voyType').value=v?.type||'';
+  fillEnumSelect('voyType','voyTypeOther',STANDARD_SHIP_TYPES,v?.type||'');
   document.getElementById('voyImo').value=v?.imo||'';
   document.getElementById('voyOfficial').value=v?.officialNo||'';
   document.getElementById('voyCall').value=v?.callSign||'';
-  document.getElementById('voyRank').value=v?.rank||'';
+  fillEnumSelect('voyRank','voyRankOther',STANDARD_RANKS,v?.rank||'');
   fillCompanySelect('voyCompany', v?.company||'');
   document.getElementById('voyOn').value=v?.signOn||'';
   document.getElementById('voyOff').value=v?.signOff||'';
@@ -471,11 +520,11 @@ function saveVoy(){
   const v={
     id, sr:null,
     ship:document.getElementById('voyShip').value.trim(),
-    type:document.getElementById('voyType').value.trim(),
+    type:enumValue('voyType','voyTypeOther'),
     imo:document.getElementById('voyImo').value.trim(),
     officialNo:document.getElementById('voyOfficial').value.trim(),
     callSign:document.getElementById('voyCall').value.trim(),
-    rank:document.getElementById('voyRank').value.trim(),
+    rank:enumValue('voyRank','voyRankOther'),
     company:document.getElementById('voyCompany').value,
     signOn:document.getElementById('voyOn').value||null,
     signOff:document.getElementById('voyOff').value||null,
@@ -517,10 +566,12 @@ function taxYearStartY(d){
   return mo>=4?y:y-1;
 }
 // One continuous contract/trip: closed by arrival, by its manual day count, or running to asOf.
+// Sign on/off are accepted as departure/arrival fallback so contract rows entered
+// with only the sign dates still count toward tax-residency days.
 function tripInterval(t, asOf){
-  const dep=parseISO(t.departure);
+  const dep=parseISO(t.departure)||parseISO(t.signOn);
   if(!dep) return null;
-  let arr=parseISO(t.arrival);
+  let arr=parseISO(t.arrival)||parseISO(t.signOff);
   if(!arr && num(t.daysOutside)!==null && num(t.daysOutside)>=0)
     arr=new Date(dep.getTime()+(num(t.daysOutside)+1)*86400000);
   if(!arr) arr=parseISO(asOf||todayISO());
@@ -550,20 +601,25 @@ function splitByTaxYear(iv, asOf){
   return out;
 }
 function listTaxYears(){
-  const years=new Set([currentTaxYear()]);
+  const cur=Number(currentTaxYear());
+  let min=cur, max=cur+1;
   for(const t of state.travels){
     const iv=tripInterval(t, todayISO());
     if(!iv) continue;
-    const a=taxYearStartY(iv.dep), b=taxYearStartY(iv.arr);
-    for(let y=a;y<=b;y++) years.add(String(y));
+    min=Math.min(min, taxYearStartY(iv.dep));
+    max=Math.max(max, taxYearStartY(iv.arr));
   }
-  return [...years].sort((a,b)=>Number(b)-Number(a));
+  // Continuous range so empty years (e.g. 2023-2025) are still selectable
+  const years=[];
+  for(let y=Math.min(min,cur); y<=Math.max(max,cur+1); y++) years.push(String(y));
+  return years.sort((a,b)=>Number(b)-Number(a));
 }
 
+function fyEndDate(yearLabel){ return yearBounds(yearLabel).end; }
 function calcNre(yearLabel, asOfISO){
   const rule=state.taxRule||{};
   const bounds=yearBounds(yearLabel);
-  const asOf=asOfISO||todayISO();
+  const asOf=asOfISO||bounds.end;
   const targetY=taxYearStartY(parseISO(bounds.start));
   let outside=0;
   const rows=[];
@@ -594,7 +650,7 @@ function nreSummaryHTML(nre){
       <div class="nre-track"><div class="nre-fill ${nre.ok?'':'warn'}" style="width:${pct}%"></div></div>
     </div>
     <div>Status: ${status}</div>
-    <div class="smallnote" style="margin-top:6px">As of ${esc(fmtDate(nre.asOf))}. Entry/exit counted as ${esc(rule.entryExitCountAs==='outside'?'outside':'inside')} country.</div>`;
+    <div class="smallnote" style="margin-top:6px">Progress up to <b>${esc(fmtDate(nre.asOf))}</b> (financial year end by default; open trips counted to this date). Entry/exit counted as ${esc(rule.entryExitCountAs==='outside'?'outside':'inside')} country.</div>`;
 }
 
 function renderTravel(){
@@ -618,8 +674,11 @@ function renderNre(){
   const cur=sel.value;
   sel.innerHTML=years.map(y=>{ const b=yearBounds(y); return `<option value="${esc(y)}">${esc(b.label)}</option>`; }).join('');
   if(cur && years.includes(cur)) sel.value=cur; else sel.value=currentTaxYear();
+  const dl=document.getElementById('trFyYears');
+  if(dl) dl.innerHTML=years.map(y=>`<option value="${esc(yearBounds(y).label)}">`).join('');
   const asOf=document.getElementById('nreAsOf');
-  if(!asOf.value) asOf.value=todayISO();
+  if(!asOf.value || renderNre._yr!==sel.value) asOf.value=fyEndDate(sel.value);
+  renderNre._yr=sel.value;
   const nre=calcNre(sel.value, asOf.value);
   const rule=state.taxRule||{};
   if(!rule.enabled){ document.getElementById('nreBox').innerHTML='<div class="banner warn">Tax/residency rule is disabled. Enable it in Settings.</div>'; return; }
@@ -729,8 +788,8 @@ function init(){
     panel.appendChild(x);
   });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeAllForms(); });
-  // set default as-of
-  const asOf=document.getElementById('nreAsOf'); if(asOf) asOf.value=todayISO();
+  // default checking date: end of the current financial year (31 Mar for Apr–Mar FY)
+  const asOf=document.getElementById('nreAsOf'); if(asOf) asOf.value=fyEndDate(currentTaxYear());
   renderAll();
   // refresh warning-sensitive views on load
   renderDocuments(); renderVoyageCompanyFilters(); renderSummary(); renderTravel(); renderNre();

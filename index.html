@@ -35,6 +35,18 @@
   img.src='http://localhost:8765/ping.gif?mr='+Date.now();
 })();
 </script>
+<script>
+/* Origin unification: browsers treat 127.0.0.1 and localhost as DIFFERENT origins and
+   keep separate storage for each — that splits your data in two. The canonical origin is
+   always http://localhost, so silently redirect any 127.0.0.1 / [::1 visit there. */
+(function(){
+  var h=location.hostname;
+  if(h==='127.0.0.1'||h==='::1'){
+    var p=location.port?':'+location.port:'';
+    location.replace('http://localhost'+p+location.pathname+location.search+location.hash);
+  }
+})();
+</script>
 <title>Marine Records</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230a2540'/%3E%3Cpath d='M16 8v17M10 14h12M11 19a5 5 0 0 0 10 0M8 23c3 3 5 4 8 4s5-1 8-4' stroke='%2386efac' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='7' r='2' fill='%2349d4e6'/%3E%3C/svg%3E">
 

@@ -586,16 +586,18 @@ function outsideDaysInRange(iv, from, to, rule){
   return a<=b ? Math.round((b-a)/86400000)+1 : 0;
 }
 // Allocate a single contract's outside days to each tax year it overlaps.
-function splitByTaxYear(iv, asOf){
+// The contract's true departure/arrival drive the entry/exit convention inside
+// outsideDaysInRange, and each tax year clips that window to its own bounds.
+// Never clamp the arrival to a year end here: capping it would make the year-end
+// day itself look like an exit day (counted inside the country) and silently drop
+// it for every contract that spans the boundary — an off-by-one per spanning year.
+function splitByTaxYear(iv){
   const rule=state.taxRule||{};
-  const cap=parseISO(asOf||todayISO());
-  const arr=iv.arr<cap?iv.arr:cap;
-  const clamped={dep:iv.dep,arr};
   const out=[];
-  const first=taxYearStartY(iv.dep), last=taxYearStartY(arr>iv.dep?arr:iv.dep);
+  const first=taxYearStartY(iv.dep), last=taxYearStartY(iv.arr>iv.dep?iv.arr:iv.dep);
   for(let y=first;y<=last;y++){
     const b=yearBounds(String(y));
-    const days=outsideDaysInRange(clamped, parseISO(b.start), parseISO(b.end), rule);
+    const days=outsideDaysInRange(iv, parseISO(b.start), parseISO(b.end), rule);
     if(days>0) out.push({startY:y,year:b.label,days});
   }
   return out;
@@ -626,7 +628,7 @@ function calcNre(yearLabel, asOfISO){
   for(const t of state.travels){
     const iv=tripInterval(t, asOf);
     if(!iv) continue;
-    const splits=splitByTaxYear(iv, asOf);
+    const splits=splitByTaxYear(iv);
     const days=splits.filter(s=>s.startY===targetY).reduce((a,s)=>a+s.days,0);
     const other=splits.filter(s=>s.startY!==targetY);
     outside+=days;

@@ -4,6 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>try{var m=localStorage.getItem("mr_motion_mode");if(m!=="full"&&m!=="reduced"&&m!=="off")m="full";document.documentElement.dataset.motion=m;}catch(e){document.documentElement.dataset.motion="full";}</script>
+<script>
+/* Storage-isolation guard: browsers keep a SEPARATE localStorage per launch method.
+   Opened from disk (file://)? Probe the canonical live app at http://localhost:8765 —
+   if it's running, redirect there (live data, no frozen copy); otherwise explain. */
+(function(){
+  if(location.protocol!=='file:')return;
+  var root=document.documentElement;
+  root.classList.add('mr-fileprobe');
+  var settled=false;
+  function goLive(){ if(settled)return; settled=true;
+    location.replace('http://localhost:8765/index.html'+(location.search||'')); }
+  function stayOffline(){ if(settled)return; settled=true;
+    root.classList.remove('mr-fileprobe');
+    var b=document.createElement('div'); b.id='mrFileBanner';
+    b.innerHTML='<div style="flex:1"><strong>You opened an offline copy from disk (file://).</strong> '+
+      'Browsers keep separate data per launch method, so this copy is <em>not</em> your live data. '+
+      'Your live data lives at <code>http://localhost:8765</code> — double-click the <strong>Marine Records</strong> '+
+      'launcher (Mac: <code>Marine Records.command</code> · Windows: <code>Marine Records.bat</code> · '+
+      'Linux: <code>marine-records.sh</code>) or run <code>python3 run.py</code> in the app folder.</div>'+
+      '<div class="row" style="flex-direction:column;gap:6px">'+
+      '<button class="secondary" onclick="location.href=\'http://localhost:8765/index.html\'">Open live app</button>'+
+      '<button class="secondary" onclick="this.closest(\'#mrFileBanner\').remove()">Dismiss</button></div>';
+    if(document.body)document.body.appendChild(b);
+    else document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(b);});
+  }
+  var img=new Image(), timer=setTimeout(function(){ img.src=''; stayOffline(); },3000);
+  img.onload=function(){ clearTimeout(timer); goLive(); };
+  img.onerror=function(){ clearTimeout(timer); stayOffline(); };
+  img.src='http://localhost:8765/ping.gif?mr='+Date.now();
+})();
+</script>
 <title>Marine Records</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230a2540'/%3E%3Cpath d='M16 8v17M10 14h12M11 19a5 5 0 0 0 10 0M8 23c3 3 5 4 8 4s5-1 8-4' stroke='%2386efac' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='7' r='2' fill='%2349d4e6'/%3E%3C/svg%3E">
 
@@ -455,6 +486,15 @@ tfoot th{background:var(--surface-2);color:var(--ink);font-size:.75rem}
 .nowrap{white-space:nowrap}
 .footer{font-size:.74rem;color:var(--muted);padding:6px 16px 28px;text-align:center}
 .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--na-bg);padding:1px 5px;border-radius:4px;font-size:.75rem}
+
+/* file:// copy guard: hide app while probing for the live server origin, then explain */
+html.mr-fileprobe main{visibility:hidden}
+#mrFileBanner{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:300;
+  background:#fff7e0;border:1px solid #e8c56d;color:#5a4400;padding:10px 14px;border-radius:12px;
+  box-shadow:0 10px 34px rgba(10,37,64,.22);font-size:.8rem;line-height:1.5;
+  max-width:min(940px,calc(100vw - 20px));display:flex;gap:10px;align-items:center}
+#mrFileBanner code{background:rgba(90,68,0,.08);padding:1px 5px;border-radius:4px}
+#mrFileBanner .row{margin-top:0}
 
 /* Modal sheets: crisp scrim, NO blur on background (never freezes/obscures context) */
 #modalScrim{

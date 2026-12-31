@@ -7,14 +7,23 @@ dependencies** (no CDNs, no fonts, no build step).
 
 ## Run it
 
-- **Simplest:** open `index.html` in any modern browser (Chrome, Edge, Safari, Firefox).
-- **Optional local server:** `python3 run.py` → http://127.0.0.1:8765
-  (some browsers restrict `localStorage`/IndexedDB on `file://`; the app degrades
-  gracefully either way).
+One canonical origin keeps your data in one place: **http://localhost:8765**.
+Browsers keep *separate* data per launch method, so always launch the same way:
+
+- **macOS:** double-click `Marine Records.command`
+- **Windows:** double-click `Marine Records.bat`
+- **Linux:** `./marine-records.sh`
+- **Any OS with Python 3:** `python3 run.py`
+
+Every launcher above serves the app at http://localhost:8765 and opens your
+browser there. Opening `index.html` straight from disk (`file://`) still works
+offline, but it is a *different* browser origin with its own (empty or stale)
+data — the app detects that, jumps to the live origin when the server is up,
+and shows an explanatory banner when it isn't.
 
 Works offline, on every OS. All data stays in your browser (`localStorage` +
-IndexedDB for attached files). Use **Settings → Export backup** to move data between
-devices — the JSON export embeds attached files as base64.
+IndexedDB for attached files). Use **Settings → Export backup** to move data
+between devices — the JSON export embeds attached files as base64.
 
 ## Features
 
@@ -41,7 +50,9 @@ devices — the JSON export embeds attached files as base64.
 | `app.js` | All app logic, storage, rendering |
 | `design3d.js` | Motion engine: WebGL Earth, network pulses, springs, hooks |
 | `earth.js` | Baked world coastlines (Natural Earth 110m, public domain) |
-| `run.py` | Optional local static server |
+| `run.py` | Local static server on the canonical port 8765 |
+| `Marine Records.command` / `.bat` / `marine-records.sh` | Double-click launchers (macOS / Windows / Linux) |
+| `ping.gif` | 42-byte probe image used by the `file://` storage-split guard |
 
 ## Privacy
 

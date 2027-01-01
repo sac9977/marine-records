@@ -104,11 +104,11 @@ Marine Passport — Windows  (clean build — no preloaded personal data)
 
 First run: open Settings and enter your name, country and tax/residency rule
 (or turn the rule off if none applies), then add your documents, voyages and
-travel. You can also import an existing backup (Settings > Import backup JSON).
+travel. You can also import an existing backup (Settings > Import backup).
 
 All data is stored locally by the browser on http://localhost:8765 on this
-machine. To move to another PC: use Settings > Export backup (JSON) and import
-it on the other machine (do NOT copy browser profile folders).
+machine. To move to another PC: use Settings > Export backup (JSON), then
+Settings > Import backup on the other machine (do NOT copy browser profile folders).
 
 To erase data on a machine where you tried the app: Settings > "Start fresh
 (new user)", or clear site data for http://localhost:8765 in the browser.

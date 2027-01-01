@@ -30,12 +30,24 @@ ICO_SIZES = [16, 24, 32, 48, 64, 128, 256]
 
 
 def render(size):
+    # A standalone SVG document is shown at its intrinsic 1024px size and
+    # CLIPPED to the viewport, so screenshotting file://emblem.svg at small
+    # window sizes yields transparent scraps. Wrap it in an HTML page that
+    # scales the vector to exactly `size` px instead.
     out = os.path.join(TMP, f"r{size}.png")
+    page = os.path.join(TMP, f"wrap{size}.html")
+    with open(page, "w") as f:
+        f.write(
+            "<!doctype html><meta charset=utf-8>"
+            "<style>html,body{margin:0;background:transparent}"
+            f"img{{display:block;width:{size}px;height:{size}px}}</style>"
+            f'<img src="file://{SVG}">'
+        )
     subprocess.run([
         CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
         f"--default-background-color=00000000",
         f"--window-size={size},{size}", f"--screenshot={out}",
-        "file://" + SVG,
+        "file://" + page,
     ], check=True, capture_output=True)
     return out
 

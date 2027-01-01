@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <!-- Marine Passport emblem — circular ship's-seal roundel.
-       Navy #0a2540 / accent #1fb84d / mint #86efac / canvas #f6f9fc -->
+       Navy #0a2540 / accent #1fb84d / mint #86efac / canvas #f6f9fc
+       All geometry is centered on (512,512); mirror pairs are exact. -->
   <!-- outer navy disc -->
   <circle cx="512" cy="512" r="500" fill="#0a2540"/>
   <!-- compass ticks in the navy band (N/E/S/W) -->
@@ -10,40 +11,49 @@
     <line x1="40"  y1="512" x2="80"  y2="512"/>
     <line x1="944" y1="512" x2="984" y2="512"/>
   </g>
+  <!-- intercardinal dots in the navy band (NE/SE/SW/NW) -->
+  <g fill="#86efac" opacity="0.5">
+    <circle cx="834" cy="190" r="10"/>
+    <circle cx="834" cy="834" r="10"/>
+    <circle cx="190" cy="834" r="10"/>
+    <circle cx="190" cy="190" r="10"/>
+  </g>
   <!-- accent ring between band and field -->
   <circle cx="512" cy="512" r="418" fill="none" stroke="#1fb84d" stroke-width="10"/>
   <!-- inner ivory field -->
   <circle cx="512" cy="512" r="413" fill="#f6f9fc"/>
-  <!-- faint compass star behind the anchor (8 rays, cardinal + diagonal) -->
-  <g fill="#86efac" opacity="0.30">
+  <!-- compass rose behind the anchor: 8 true-center rays (4 cardinal + 4 intercardinal) -->
+  <g fill="#86efac" opacity="0.28">
     <g>
-      <path id="rayL" d="M512 468 L527 360 L512 176 L497 360 Z"/>
-      <path id="rayS" d="M512 468 L523 380 L512 292 L501 380 Z"/>
+      <path id="mpRayL" d="M512 512 L536 452 L512 168 L488 452 Z"/>
+      <path id="mpRayS" d="M512 512 L530 470 L512 252 L494 470 Z"/>
     </g>
-    <use href="#rayL" transform="rotate(90 512 468)"/>
-    <use href="#rayL" transform="rotate(180 512 468)"/>
-    <use href="#rayL" transform="rotate(270 512 468)"/>
-    <use href="#rayS" transform="rotate(45 512 468)"/>
-    <use href="#rayS" transform="rotate(135 512 468)"/>
-    <use href="#rayS" transform="rotate(225 512 468)"/>
-    <use href="#rayS" transform="rotate(315 512 468)"/>
+    <use href="#mpRayL" transform="rotate(90 512 512)"/>
+    <use href="#mpRayL" transform="rotate(180 512 512)"/>
+    <use href="#mpRayL" transform="rotate(270 512 512)"/>
+    <use href="#mpRayS" transform="rotate(45 512 512)"/>
+    <use href="#mpRayS" transform="rotate(135 512 512)"/>
+    <use href="#mpRayS" transform="rotate(225 512 512)"/>
+    <use href="#mpRayS" transform="rotate(315 512 512)"/>
   </g>
-  <!-- anchor -->
+  <!-- anchor: bold stroke skeleton (ring, shank, stock, arms) -->
   <g fill="none" stroke="#0a2540" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="512" cy="300" r="38" stroke-width="24"/>
-    <path d="M512 338 L512 656" stroke-width="24"/>
-    <path d="M424 396 L600 396" stroke-width="22"/>
-    <path d="M512 656 C424 656 356 610 350 522" stroke-width="24"/>
-    <path d="M512 656 C600 656 668 610 674 522" stroke-width="24"/>
+    <circle cx="512" cy="284" r="40" stroke-width="26"/>
+    <path d="M512 312 L512 652" stroke-width="28"/>
+    <path d="M408 392 L616 392" stroke-width="24"/>
+    <!-- arms end on a 45-degree tangent so the flukes seat flush -->
+    <path d="M512 648 C420 648 360 548 332 520" stroke-width="26"/>
+    <path d="M512 648 C604 648 664 548 692 520" stroke-width="26"/>
   </g>
-  <!-- flukes -->
+  <!-- flukes: arrowheads whose base midpoint sits exactly on the arm end,
+       tip aimed out along the arm tangent — they overlap the stroke, never float -->
   <g fill="#0a2540">
-    <path d="M350 468 L314 540 L386 536 Z"/>
-    <path d="M674 468 L710 540 L638 536 Z"/>
+    <path d="M290 478 L358 494 L306 546 Z"/>
+    <path d="M734 478 L666 494 L718 546 Z"/>
   </g>
   <!-- waves -->
   <g fill="none" stroke-linecap="round">
     <path d="M296 716 q54 -34 108 0 t108 0 t108 0 t108 0" stroke="#1fb84d" stroke-width="16"/>
-    <path d="M332 776 q45 -28 90 0 t90 0 t90 0 t90 0" stroke="#1fb84d" stroke-width="14" opacity="0.45"/>
+    <path d="M332 776 q45 -28 90 0 t90 0 t90 0 t90 0" stroke="#1fb84d" stroke-width="14" opacity="0.5"/>
   </g>
 </svg>

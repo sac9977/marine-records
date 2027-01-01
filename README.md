@@ -85,9 +85,32 @@ the browser. To verify a clean build truly starts empty, test on a machine
 or browser profile that has never run it.
 
 macOS wrapper is native AppKit + WKWebView (`marinepassport://local/` custom
-origin), ad-hoc signed; needs only Xcode CLT. Windows cross-compiles
-`native/win/server.c` (zero-dependency Win32+Winsock static server on
-http://localhost:8765) with mingw-w64 (`brew install mingw-w64`).
+origin); needs only Xcode CLT. Windows cross-compiles `native/win/server.c`
+(zero-dependency Win32+Winsock static server on http://localhost:8765) with
+mingw-w64 (`brew install mingw-w64`).
+
+### macOS code signing & notarization
+
+`native/build_mac.sh` uses a **Developer ID Application** identity from the
+keychain if one is installed (hardened runtime + secure timestamp, signing
+both the `.app` and the `.dmg`), and falls back to ad-hoc signing if not.
+Override with `CODESIGN_IDENTITY="..."` or `--identity "..."` / `--ad-hoc`.
+
+A Developer ID signature alone still shows a Gatekeeper warning on **other**
+Macs for downloaded files. For distribution, also **notarize + staple**:
+
+```
+# once, stores your notarization credentials in Keychain (hidden password prompt):
+xcrun notarytool store-credentials marine-passport \
+  --apple-id "you@example.com" --team-id "6D4AVHSA25"
+# (prompts for an app-specific password from https://appleid.apple.com)
+
+# then build + sign + notarize + staple both .app and .dmg:
+bash native/build_mac.sh --notarize marine-passport
+```
+
+Verify: `spctl -a -vv "dist/Marine Passport.app"` → `accepted source=Notarized Developer ID`,
+and `xcrun stapler validate dist/MarinePassport-<ver>.dmg`.
 
 ## Files
 

@@ -1037,7 +1037,7 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
     <div class="smallnote">Data is stored locally in this browser (localStorage). Use Export backup to keep a file copy you can move between computers/browsers.</div>
     <div class="row" style="margin-top:10px">
       <button class="secondary" onclick="exportData()">Export backup (JSON)</button>
-      <button class="secondary" onclick="resetToSeed()">Load seed data</button>
+      <button class="secondary" id="loadSeedBtn" onclick="resetToSeed()">Load seed data</button>
       <button class="danger" onclick="clearAll()">Start fresh (new user)</button>
     </div>
   </div>

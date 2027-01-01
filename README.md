@@ -44,14 +44,50 @@ between devices — the JSON export embeds attached files as base64.
 
 ## Packaged executables
 
-| Target | Status | How |
-|---|---|---|
-| macOS `.app` / `.dmg` | ✅ built | `bash native/build_mac.sh` — native AppKit + WKWebView wrapper (`marinepassport://local/` custom origin), bundles `seed.js` so first run has your data. Needs network-free toolchain only (Xcode CLT). |
-| Windows `.exe` | ⏳ prepared, needs mingw | `bash native/build_win.sh` — cross-compiles a zero-dependency Win32 static server (`native/win/server.c`, Win32+Winsock only) that serves the bundled `web\` on the canonical origin http://localhost:8765 and opens your browser. Requires mingw-w64 (`brew install mingw-w64`) — once, when online. |
+**Builds are CLEAN (no personal records) by default — safe to distribute.**
 
-Both package the same files (`index.html`, `app.js`, `design3d.js`, `earth.js`,
-`seed.js`) so every install starts from the same app; user data lives in the
-browser/WebKit store of the canonical origin and never in the repo.
+| Target | Command (clean, shareable) | Output |
+|---|---|---|
+| macOS `.app` / `.dmg` | `bash native/build_mac.sh` | `dist/Marine Passport.app`, `dist/MarinePassport-<ver>.dmg` |
+| Windows `.exe` (portable zip) | `bash native/build_win.sh` | `dist/MarinePassport-<ver>-windows-x64.zip` |
+
+Clean bundles contain `index.html`, `app.js`, `design3d.js`, `earth.js`,
+`ping.gif`, `version.json` and `assets/` — **never `seed.js`**, and the
+`<script src="seed.js">` tag is stripped from the bundled `index.html`.
+A recipient who unzips a clean package starts with an empty app, a
+"New setup" banner and Settings → name, country and tax/residency rule
+(disableable), or Settings → Import backup.
+
+### Personal builds (include YOUR records — never share)
+
+To bake your local `seed.js` into an installer for yourself (e.g. to
+pre-populate a second machine you own):
+
+```
+bash native/build_mac.sh --with-seed
+bash native/build_win.sh --with-seed
+```
+
+These write ONLY into `dist/personal/` and name artifacts
+`*-PERSONAL-DO-NOT-SHARE` (zip/dmg), so a personal package can never be
+mistaken for a shareable one in `dist/`. Both folders are gitignored.
+
+### Important: files vs. data on a machine that already ran the app
+
+A clean package contains no data, but replacing its files does **not** wipe
+records that are already saved on that machine: data is stored by the
+browser/WebKit store of the origin (`http://localhost:8765` for Windows and
+the browser, `marinepassport://local/` for the macOS app), not in the files.
+So on a computer where you tested a personal build, you will still see your
+own records until you erase them there — Settings → **Start fresh (new
+user)** inside the app, or clearing site data for `http://localhost:8765` in
+the browser. To verify a clean build truly starts empty, test on a machine
+or browser profile that has never run it.
+
+macOS wrapper is native AppKit + WKWebView (`marinepassport://local/` custom
+origin), ad-hoc signed; needs only Xcode CLT. Windows cross-compiles
+`native/win/server.c` (zero-dependency Win32+Winsock static server on
+http://localhost:8765) with mingw-w64 (`brew install mingw-w64`).
 
 ## Files
 
@@ -72,6 +108,12 @@ browser/WebKit store of the canonical origin and never in the repo.
 
 This repository contains **no personal data**. A user's `seed.js`/`seed.json`
 (real records) and the spreadsheet builder script are gitignored on purpose.
-The app boots fine without them: `defaultState()` provides an empty profile and
-Settings → **Start fresh (new user)** walks anyone through setup. Add your own
-`seed.js` (`window.SEED_DATA = {...}`) if you want demo data on first run.
+The default build scripts omit `seed.js` entirely, so packaged installers in
+`dist/` are shareable as-is; only `--with-seed` bundles it, into `dist/personal/`
+with a DO-NOT-SHARE file name.
+
+The app boots fine without a seed: `defaultState()` provides an empty profile
+and a "New setup" banner pointing to Settings (name, country, disableable tax
+rule); the "Load seed data" button is hidden when no seed is bundled.
+Add your own `seed.js` (`window.SEED_DATA = {...}`) if you want demo data on
+first run in the un-packaged web copy.

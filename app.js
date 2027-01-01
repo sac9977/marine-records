@@ -57,7 +57,7 @@ function migrate(s){
   return s;
 }
 function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ console.warn('Storage unavailable (offline file mode?):', e.message); } }
-function resetToSeed(){ if(!confirm('Replace current local data with the original seed data? Export a backup first if needed.')) return; state=defaultState(); save(); clearFileDB(); renderAll(); }
+function resetToSeed(){ if(!window.SEED_DATA){ alert('This is a clean install — no seed data bundled.'); return; } if(!confirm('Replace current local data with the original seed data? Export a backup first if needed.')) return; state=defaultState(); save(); clearFileDB(); renderAll(); }
 function blankState(){
   return {version:1,profile:{name:'',rank:'',nationality:'',country:''},
     taxRule:{country:'',name:'Tax residency / NRE rule',requiredDaysOutside:183,yearType:'FY-APR-MAR',entryExitCountAs:'inside',enabled:false,notes:''},
@@ -830,6 +830,8 @@ function renderUpdateStatus(){
 function renderAll(){
   const name = state.profile?.name || 'Seafarer';
   document.getElementById('headerSub').textContent = `${name} — personal record: documents, sea service, travel & tax-residency days`;
+  const sb = document.getElementById('loadSeedBtn');
+  if (sb) sb.style.display = window.SEED_DATA ? '' : 'none';
   renderDashboard();
 }
 function init(){

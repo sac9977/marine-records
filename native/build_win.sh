@@ -27,14 +27,14 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE/web"
 
 # --- 1. compile the server exe -------------------------------------------------
-"$CC" -O2 -Wall -municode -o "$STAGE/MarinePassport.exe" native/win/server.c \
+"$CC" -O2 -Wall -o "$STAGE/MarinePassport.exe" native/win/server.c \
   -DUNICODE -D_UNICODE -DPORT=8765 -lws2_32
 "$STRIP" "$STAGE/MarinePassport.exe" 2>/dev/null || true
 
 # icon (optional; skipped gracefully if windres missing)
 if command -v "$X86_64_WINDRES" >/dev/null 2>&1 && [ -f assets/MarinePassport.ico ]; then
-  if "$X86_64_WINDRES" -O coff native/win/app.res native/win/app.rc 2>/dev/null; then
-    "$CC" -O2 -Wall -municode -o "$STAGE/MarinePassport.exe" native/win/server.c \
+  if "$X86_64_WINDRES" -O coff native/win/app.rc native/win/app.res 2>/dev/null; then
+    "$CC" -O2 -Wall -o "$STAGE/MarinePassport.exe" native/win/server.c \
       native/win/app.res -DUNICODE -D_UNICODE -DPORT=8765 -lws2_32
     "$STRIP" "$STAGE/MarinePassport.exe" 2>/dev/null || true
     echo "icon embedded"

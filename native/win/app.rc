@@ -1,0 +1,4 @@
+/* Marine Passport Windows icon resource.
+   windres is run from native/win/ (see native/build_win.sh),
+   so the icon path is relative to that directory. */
+1 ICON "../assets/MarinePassport.ico"

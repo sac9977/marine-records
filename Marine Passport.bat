@@ -1,5 +1,5 @@
 @echo off
-rem Marine Records launcher (Windows). Double-click this file in Explorer.
+rem Marine Passport launcher (Windows). Double-click this file in Explorer.
 rem Always serves the app at the canonical origin http://localhost:8765,
 rem so your data never splits across browser origins / launch methods.
 cd /d "%~dp0"

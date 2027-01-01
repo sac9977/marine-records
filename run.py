@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Run Marine Records locally (no dependencies). Opens http://localhost:8765/
+"""Run Marine Passport locally (no dependencies). Opens http://localhost:8765/
 
-Port 8765 is the CANONICAL origin: every launcher (Marine Records.command,
-Marine Records.bat, marine-records.sh) and the file:// guard in index.html
+Port 8765 is the CANONICAL origin: every launcher (Marine Passport.command,
+Marine Passport.bat, marine-passport.sh) and the file:// guard in index.html
 point here, so a user's data never splits across browser origins.
 If 8765 is already serving, we assume the app is already running and just
 open the browser — we never start a second server on a different port.
@@ -30,11 +30,11 @@ if __name__ == '__main__':
     os.chdir(DIR)
     url = f'http://localhost:{PORT}/index.html'
     if port_in_use(PORT):
-        print(f'Marine Records is already running at {url}')
+        print(f'Marine Passport is already running at {url}')
         webbrowser.open(url)
         sys.exit(0)
     server = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Handler)
-    print(f'Marine Records running at {url}')
+    print(f'Marine Passport running at {url}')
     print('Close this window or press Ctrl+C to stop.')
     threading.Timer(0.4, lambda: webbrowser.open(url)).start()
     try:

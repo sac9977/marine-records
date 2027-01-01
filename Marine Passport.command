@@ -1,5 +1,5 @@
 #!/bin/bash
-# Marine Records launcher (macOS) — double-click this file in Finder.
+# Marine Passport launcher (macOS) — double-click this file in Finder.
 # Always serves the app at the canonical origin http://localhost:8765,
 # so your data never splits across browser origins / launch methods.
 cd "$(dirname "$0")" || exit 1

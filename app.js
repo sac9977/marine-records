@@ -1,4 +1,4 @@
-/* Marine Records - single-file offline app. Data in localStorage. */
+/* Marine Passport - single-file offline app. Data in localStorage. */
 const STORE_KEY = 'marine_records_v1';
 // Internationally accepted (STCW-style) rank & vessel-type vocabularies
 const STANDARD_RANKS=['Master','Chief Officer','2nd Officer','3rd Officer','Deck Cadet','Chief Engineer','2nd Engineer','3rd Engineer','4th Engineer','5th Engineer','Junior Engineer','Engine Cadet','Trainee Marine Engineer','Electro-Technical Officer (ETO)','Bosun','Able Seafarer Deck (AB)','Ordinary Seafarer (OS)','Able Seafarer Engine (ATE)','Oiler','Wiper','Fitter','Pumpman','Chief Cook','Steward / 2nd Cook','Messman'];
@@ -39,7 +39,9 @@ function defaultState(){
 }
 function load(){
   try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const s=JSON.parse(raw); return migrate(s); } }catch(e){ console.warn(e); }
-  return defaultState();
+  const s=defaultState();
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catch(e){}
+  return s;
 }
 function migrate(s){
   s.version=s.version||1;
@@ -81,7 +83,7 @@ async function exportData(){
     try{ const b=await getFile(id); if(b) files[id]=await blobToDataURL(b); }catch(e){}
   }
   const blob=new Blob([JSON.stringify({...state,files},null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='marine-records-backup.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='marine-passport-backup.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 async function importData(ev){
   const f=ev.target.files[0]; if(!f) return;

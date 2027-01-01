@@ -6,3 +6,7 @@ __pycache__/
 seed.js
 seed.json
 build_seed.py
+
+# Build output (contains personal seed data) — never push
+native/build/
+dist/

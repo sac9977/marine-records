@@ -1,5 +1,5 @@
 #!/bin/sh
-# Marine Records launcher (Linux) — double-click or run from a terminal.
+# Marine Passport launcher (Linux) — double-click or run from a terminal.
 # Always serves the app at the canonical origin http://localhost:8765,
 # so your data never splits across browser origins / launch methods.
 cd "$(dirname "$0")" || exit 1

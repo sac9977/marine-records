@@ -1,4 +1,4 @@
-/* Marine Records — 3D network & dynamism layer.
+/* Marine Passport — 3D network & dynamism layer.
    Inspired by the Dribbble "3D Animation Exploration" motion language:
    hub-and-node 3D network, traveling green data pulses that ignite cards on arrival,
    cascading relays, isometric pillar floor shockwaves, spring-overshoot choreography.

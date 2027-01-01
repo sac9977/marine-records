@@ -10,3 +10,6 @@ build_seed.py
 # Build output (contains personal seed data) — never push
 native/build/
 dist/
+
+# Local store backups (personal data) — never push
+backup*/

@@ -13,3 +13,4 @@ dist/
 
 # Local store backups (personal data) — never push
 backup*/
+native/win/app.res

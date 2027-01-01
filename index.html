@@ -1041,6 +1041,13 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
       <button class="danger" onclick="clearAll()">Start fresh (new user)</button>
     </div>
   </div>
+  <div class="panel">
+    <h2>About &amp; Updates</h2>
+    <div class="smallnote" id="updateStatus" style="margin-bottom:10px"></div>
+    <div class="row">
+      <button class="secondary" onclick="checkForUpdates(true)">Check for updates</button>
+    </div>
+  </div>
 </div>
 
 
@@ -1055,4 +1062,4 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
 <script src="app.js"></script>
 <script src="earth.js"></script>
 <script src="design3d.js"></script>
-<div class="footer">Marine Passport v1 — self-contained offline app. Data stays in your browser; export a JSON backup to move between devices. Dates shown as DD-MMM-YYYY.</div>
+<div class="footer">Marine Passport v<span id="footVersion">1.0.0</span> — self-contained offline app. Data stays in your browser; export a JSON backup to move between devices. Dates shown as DD-MMM-YYYY.</div>

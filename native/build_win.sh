@@ -4,7 +4,8 @@
 #   macOS:  brew install mingw-w64
 #   Debian: apt-get install mingw-w64-x86-64-dev
 # Then run: bash native/build_win.sh
-# Output: dist/MarinePassport-1.0.0-windows-x64.zip (portable; contains MarinePassport.exe + web\)
+# Output: dist/MarinePassport-<version>-windows-x64.zip (version read from version.json;
+#         portable zip containing MarinePassport.exe + web\)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
@@ -16,6 +17,10 @@ if ! command -v "$CC" >/dev/null 2>&1; then
   echo "mingw-w64 not found. Install it (brew install mingw-w64) and re-run." >&2
   exit 1
 fi
+
+# single source of truth for the version: version.json at the repo root
+VER="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$ROOT/version.json" | head -1)"
+[ -n "$VER" ] || { echo "could not read version from version.json" >&2; exit 1; }
 
 STAGE="$ROOT/native/build/win-stage"
 rm -rf "$STAGE"
@@ -37,7 +42,7 @@ if command -v "$X86_64_WINDRES" >/dev/null 2>&1 && [ -f assets/MarinePassport.ic
 fi
 
 # --- 2. bundle the web payload ------------------------------------------------
-cp index.html app.js design3d.js earth.js seed.js "$STAGE/web/"
+cp index.html app.js design3d.js earth.js seed.js version.json "$STAGE/web/"
 cp -R assets "$STAGE/web/assets"
 
 # --- 3. README + zip -----------------------------------------------------------
@@ -54,7 +59,7 @@ this machine, forever. To move to another PC: copy the whole folder, or use
 Settings > Backup (JSON) inside the app.
 TXT
 
-OUT="$ROOT/dist/MarinePassport-1.0.0-windows-x64.zip"
+OUT="$ROOT/dist/MarinePassport-$VER-windows-x64.zip"
 mkdir -p "$ROOT/dist"
 rm -f "$OUT"
 (cd "$STAGE" && zip -qr "$OUT" .)

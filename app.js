@@ -1,5 +1,9 @@
 /* Marine Passport - single-file offline app. Data in localStorage. */
 const STORE_KEY = 'marine_records_v1';
+// RELEASE RITUAL: bump APP_VERSION here, version.json (repo root),
+// native/Info.plist CFBundleShortVersionString, and the zip name in
+// native/build_win.sh — all together, in the same commit.
+const APP_VERSION = '1.0.0';
 // Internationally accepted (STCW-style) rank & vessel-type vocabularies
 const STANDARD_RANKS=['Master','Chief Officer','2nd Officer','3rd Officer','Deck Cadet','Chief Engineer','2nd Engineer','3rd Engineer','4th Engineer','5th Engineer','Junior Engineer','Engine Cadet','Trainee Marine Engineer','Electro-Technical Officer (ETO)','Bosun','Able Seafarer Deck (AB)','Ordinary Seafarer (OS)','Able Seafarer Engine (ATE)','Oiler','Wiper','Fitter','Pumpman','Chief Cook','Steward / 2nd Cook','Messman'];
 const STANDARD_SHIP_TYPES=['Crude Oil Tanker','Oil Tanker','Products Tanker','Chemical Tanker','Oil/Chem Tanker','LPG Tanker','LNG Tanker','Bulk Carrier','Container Ship','General Cargo','Multipurpose (MPP)','Reefer (Refrigerated Cargo)','Cement Carrier','Ro-Ro','Car Carrier (PCC)','Heavy Lift','Offshore Supply Vessel (OSV)','Platform Supply Vessel','Dive Support Vessel','Anchor Handling Tug Supply (AHTS)','Firefighting Vessel (FFV)','Crew Boat','Tugboat','Dredger','Cable Layer','Drillship','FPSO','Floating Crane','Research Vessel','Passenger Ferry / Cruise'];
@@ -238,6 +242,7 @@ function renderDashboard(){
   if(typeof updateHero==='function') updateHero({docs, expired, m1, m3, m6, currentVoy, nre});
 
   const alerts=[];
+  if(updateInfo) alerts.push(`<div class="banner good"><b>Update available:</b> Marine Passport v${esc(updateInfo.version)} — you are on v${esc(APP_VERSION)}.${updateInfo.notes?` ${esc(updateInfo.notes)}`:''} Export a backup (Settings → Data), then install the newer copy.</div>`);
   if(needsSetup) alerts.push(`<div class="banner warn"><b>New setup:</b> Go to <a href="#" onclick="showTab('settings');return false">Settings</a> to set your name, country and tax/residency rule (or leave it off if none applies). Then add documents, voyages and travel records. You can also import a JSON backup.</div>`);
   if(expired>0) alerts.push(`<div class="banner bad"><b>${expired} document(s) expired.</b> Renew them as soon as possible.</div>`);
   if(m1>0) alerts.push(`<div class="banner bad"><b>${m1} document(s) expiring within 1 month.</b></div>`);
@@ -748,6 +753,7 @@ function renderSettings(){
   document.getElementById('setRuleCountAs').value=r.entryExitCountAs||'inside';
   document.getElementById('setRuleNotes').value=r.notes||'';
   renderCompanies();
+  renderUpdateStatus();
 }
 function saveSettings(){
   state.profile={
@@ -779,6 +785,48 @@ function addCompanyFromSettings(){
 }
 function removeCompany(i){ if(!confirm('Remove this company from the list? (Voyage records keep their value.)')) return; state.companies.splice(i,1); save(); renderCompanies(); renderVoyageCompanyFilters(); }
 
+/* ---- Update intimation (best-effort, offline-safe) ----
+   The app fetches version.json from its OWN origin (relative URL), so it
+   works on every launch path: http://localhost:8765, the native
+   marinepassport:// scheme, and the Windows server. If the feed is newer
+   than APP_VERSION we show a dashboard banner + Settings status row.
+   Offline / unreachable feed fails silently at startup — never blocks. */
+let updateInfo=null; // {version, notes} when the feed carries something newer
+let feedState='unknown'; // 'unknown' | 'current' | 'newer' — last feed result
+function versionTuple(v){ return String(v??'').split('.').map(s=>parseInt(s,10)||0); }
+function isNewerVersion(latest,current){
+  const a=versionTuple(latest), b=versionTuple(current);
+  for(let i=0;i<Math.max(a.length,b.length);i++){ const x=a[i]||0, y=b[i]||0; if(x!==y) return x>y; }
+  return false;
+}
+async function checkForUpdates(manual){
+  let latest=null, notes='';
+  try{
+    const res=await fetch('version.json?_='+Date.now(), {cache:'no-store'});
+    if(res.ok){ const j=await res.json(); latest=String(j.version??'').trim(); notes=String(j.notes??'').trim(); }
+  }catch(e){ /* offline or no feed: stay quiet unless the user asked */ }
+  if(latest && isNewerVersion(latest, APP_VERSION)){
+    updateInfo={version:latest, notes};
+    feedState='newer';
+    if(manual) alert('A newer version of Marine Passport is available: v'+latest+(notes?'\n\n'+notes:'')+'\n\nExport a backup first (Settings → Data), then install the newer copy.');
+  } else {
+    updateInfo=null;
+    feedState=latest?'current':'unknown';
+    if(manual) alert(latest?'You are on the latest version (v'+APP_VERSION+').':'Could not reach the version feed (offline?). You are on v'+APP_VERSION+'.');
+  }
+  renderUpdateStatus();
+  renderDashboard();
+}
+function renderUpdateStatus(){
+  const fv=document.getElementById('footVersion'); if(fv) fv.textContent=APP_VERSION;
+  const el=document.getElementById('updateStatus'); if(!el) return;
+  el.innerHTML = updateInfo
+    ? `<b>A newer version is available: v${esc(updateInfo.version)}.</b> You are using v${esc(APP_VERSION)}.${updateInfo.notes?`<br>${esc(updateInfo.notes)}`:''} Export a backup first (Settings → Data), then install the newer copy.`
+    : feedState==='current'
+      ? `You are on the latest version (v${esc(APP_VERSION)}). The app checks its version feed automatically at startup when it can reach it — being offline never blocks anything.`
+      : `Running v${esc(APP_VERSION)}. The app checks its version feed automatically at startup when it can reach it — being offline never blocks anything.`;
+}
+
 function renderAll(){
   const name = state.profile?.name || 'Seafarer';
   document.getElementById('headerSub').textContent = `${name} — personal record: documents, sea service, travel & tax-residency days`;
@@ -798,6 +846,8 @@ function init(){
   // refresh warning-sensitive views on load
   renderDocuments(); renderVoyageCompanyFilters(); renderSummary(); renderTravel(); renderNre();
   showTab('dashboard');
+  // best-effort version check: silent when offline, never blocks the app
+  checkForUpdates(false);
 }
 window.addEventListener('load', init);
 window.addEventListener('resize', updateNavIndicator);

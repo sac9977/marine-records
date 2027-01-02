@@ -103,7 +103,7 @@ Marine Passport — Windows  (clean build — no preloaded personal data)
    Close it (or Ctrl+C) when done.
 
 First run: open Settings and enter your name, country and tax/residency rule
-(or turn the rule off if none applies), then add your documents, voyages and
+(or turn the rule off if none applies), then add your documents, contracts and
 travel. You can also import an existing backup (Settings > Import backup).
 
 All data is stored locally by the browser on http://localhost:8765 on this

@@ -3,7 +3,7 @@ const STORE_KEY = 'marine_records_v1';
 // RELEASE RITUAL: bump APP_VERSION here, version.json (repo root),
 // native/Info.plist CFBundleShortVersionString, and the zip name in
 // native/build_win.sh — all together, in the same commit.
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 // Internationally accepted (STCW-style) rank & vessel-type vocabularies
 const STANDARD_RANKS=['Master','Chief Officer','2nd Officer','3rd Officer','Deck Cadet','Chief Engineer','2nd Engineer','3rd Engineer','4th Engineer','5th Engineer','Junior Engineer','Engine Cadet','Trainee Marine Engineer','Electro-Technical Officer (ETO)','Bosun','Able Seafarer Deck (AB)','Ordinary Seafarer (OS)','Able Seafarer Engine (ATE)','Oiler','Wiper','Fitter','Pumpman','Chief Cook','Steward / 2nd Cook','Messman'];
 const STANDARD_SHIP_TYPES=['Crude Oil Tanker','Oil Tanker','Products Tanker','Chemical Tanker','Oil/Chem Tanker','LPG Tanker','LNG Tanker','Bulk Carrier','Container Ship','General Cargo','Multipurpose (MPP)','Reefer (Refrigerated Cargo)','Cement Carrier','Ro-Ro','Car Carrier (PCC)','Heavy Lift','Offshore Supply Vessel (OSV)','Platform Supply Vessel','Dive Support Vessel','Anchor Handling Tug Supply (AHTS)','Firefighting Vessel (FFV)','Crew Boat','Tugboat','Dredger','Cable Layer','Drillship','FPSO','Floating Crane','Research Vessel','Passenger Ferry / Cruise'];
@@ -229,7 +229,7 @@ function renderDashboard(){
   const totalSeaDays=state.voyages.reduce((s,v)=>s+(Number(v.days)||0),0);
   const cards=[
     {icon:'shield', label:'Documents needing attention', value:expired+m1+m3+m6, num:expired+m1+m3+m6, note:`Expired ${expired} · ≤1m ${m1} · ≤3m ${m3} · ≤6m ${m6}`, cls:(expired+m1)>0?'bad':(m3+m6)>0?'warn':'good'},
-    {icon:'ship', label:'Total voyages', value:state.voyages.length, num:state.voyages.length, note:`Total sea days: ${totalSeaDays}`, cls:''},
+    {icon:'ship', label:'Total contracts', value:state.voyages.length, num:state.voyages.length, note:`Total sea days: ${totalSeaDays}`, cls:''},
     {icon:'compass', label:'Total sea service', value: fmtYMD(totalSeaDays), num:totalSeaDays, ymd:true, note:'All ranks / all vessels', cls:''},
   ];
   if(state.taxRule && state.taxRule.enabled){
@@ -243,7 +243,7 @@ function renderDashboard(){
 
   const alerts=[];
   if(updateInfo) alerts.push(`<div class="banner good"><b>Update available:</b> Marine Passport v${esc(updateInfo.version)} — you are on v${esc(APP_VERSION)}.${updateInfo.notes?` ${esc(updateInfo.notes)}`:''} Export a backup (Settings → Data), then install the newer copy.</div>`);
-  if(needsSetup) alerts.push(`<div class="banner warn"><b>New setup:</b> Go to <a href="#" onclick="showTab('settings');return false">Settings</a> to set your name, country and tax/residency rule (or leave it off if none applies). Then add documents, voyages and travel records. You can also import a JSON backup.</div>`);
+  if(needsSetup) alerts.push(`<div class="banner warn"><b>New setup:</b> Go to <a href="#" onclick="showTab('settings');return false">Settings</a> to set your name, country and tax/residency rule (or leave it off if none applies). Then add documents, contracts and travel records. You can also import a JSON backup.</div>`);
   if(expired>0) alerts.push(`<div class="banner bad"><b>${expired} document(s) expired.</b> Renew them as soon as possible.</div>`);
   if(m1>0) alerts.push(`<div class="banner bad"><b>${m1} document(s) expiring within 1 month.</b></div>`);
   if(m3>0) alerts.push(`<div class="banner warn"><b>${m3} document(s) expiring within 3 months.</b></div>`);
@@ -260,13 +260,15 @@ function renderDashboard(){
     <div class="smallnote">${esc(currentVoy.type||'')} ${currentVoy.company? '· '+esc(currentVoy.company):''}</div>
     <div style="margin-top:8px">Signed on: <b>${esc(fmtDate(currentVoy.signOn))}</b></div>
     <div>Signed off: <b>${esc(fmtDate(currentVoy.signOff))}</b></div>
-    <div>Days: <b>${esc(currentVoy.days)}</b></div>` : '<span class="muted">No voyages recorded.</span>';
+    <div>Days: <b>${esc(currentVoy.days)}</b></div>` : '<span class="muted">No contracts recorded.</span>';
 
   document.getElementById('dashNre').innerHTML = state.taxRule && state.taxRule.enabled ? nreSummaryHTML(nre) : '<span class="muted">Tax/residency rule disabled. Enable in Settings.</span>';
 }
 
 function renderDocuments(){
   const filter=document.getElementById('docFilter').value;
+  const rawQ=(document.getElementById('docSearch')?.value||'').trim();
+  const terms=rawQ.toLowerCase().split(/\s+/).filter(Boolean);
   let docs=state.documents.map((d,i)=>({...d,_i:i,_s:docStatus(d)}));
   docs.sort(docSort);
   docs=docs.filter(d=>{
@@ -280,9 +282,27 @@ function renderDocuments(){
     if(filter==='unlimited') return d._s.key==='unlimited';
     return true;
   });
+  const afterStatus=docs.length;
+  if(terms.length){
+    docs=docs.filter(d=>{
+      const hay=[d.name,d.number,d.notes,d.issued,fmtDate(d.issued),d.expiry,fmtDate(d.expiry),d._s.label]
+        .map(x=>String(x||'').toLowerCase()).join(' ');
+      return terms.every(t=>hay.includes(t));
+    });
+  }
+  const info=document.getElementById('docSearchInfo');
+  if(info){
+    if(terms.length){
+      const extra=filter!=='all'?` <span class="muted">(status filter also applied: ${afterStatus} matched status)</span>`:'';
+      info.innerHTML=`<div class="row" style="align-items:center;gap:8px;margin-bottom:6px"><span>Showing <b>${docs.length}</b> of ${state.documents.length} documents matching <b>${esc(rawQ)}</b>${extra}</span><button type="button" class="small secondary" onclick="clearDocSearch()">Clear search</button></div>`;
+    } else info.innerHTML='';
+  }
   const expired=state.documents.filter(d=>docStatus(d).key==='expired').length;
   const soon=state.documents.filter(d=>['1m','3m','6m'].includes(docStatus(d).key)).length;
   document.getElementById('docBanner').innerHTML = (expired||soon) ? `<div class="banner ${expired?'bad':'warn'}"><b>Attention:</b> ${expired} expired, ${soon} expiring within 6 months.</div>` : `<div class="banner good">All dated documents are beyond the 6-month warning window.</div>`;
+  const emptyMsg = terms.length
+    ? `No documents match <b>${esc(rawQ)}</b>${filter!=='all'?' with this status filter':''}. <button type="button" class="small secondary" onclick="clearDocSearch()">Clear search</button>`
+    : 'No documents.';
   document.getElementById('docBody').innerHTML = docs.map((d,idx)=>`<tr>
     <td>${idx+1}</td>
     <td>${esc(d.name)}${d.notes?`<div class="smallnote">${esc(d.notes)}</div>`:''}</td>
@@ -293,8 +313,9 @@ function renderDocuments(){
     <td>${d._s.days??''}</td>
     <td><span class="pill ${d._s.cls}">${esc(d._s.label)}</span></td>
     <td class="nowrap">${fileButton(d.file)}${(d.history&&d.history.length)?`<button class="small secondary" onclick="openDocHistory('${d.id}')">History (${d.history.length})</button> `:''}<button class="small secondary" onclick="editDoc('${d.id}')">Edit</button> <button class="small danger" onclick="delDoc('${d.id}')">Del</button></td>
-  </tr>`).join('') || '<tr><td colspan="9" class="muted">No documents.</td></tr>';
+  </tr>`).join('') || `<tr><td colspan="9" class="muted">${emptyMsg}</td></tr>`;
 }
+function clearDocSearch(){ const el=document.getElementById('docSearch'); if(el) el.value=''; renderDocuments(); }
 
 function openDocHistory(id){
   const d=state.documents.find(x=>x.id===id); if(!d) return;
@@ -423,7 +444,7 @@ function renderVoyageCompanyFilters(){
   const companies=[...new Set([...state.companies, ...enumDataVals('company')])].sort((a,b)=>a.localeCompare(b));
   setSelectOptions('voyCompanyFilter', companies, 'All companies', hasUnset('company'));
 }
-// Voyage form dropdowns: standard vocab + any data-specific values + free "Other…" entry
+// Contract form dropdowns: standard vocab + any data-specific values + free "Other…" entry
 function fillEnumSelect(selId, otherId, standard, currentValue){
   const sel=document.getElementById(selId); if(!sel) return;
   const field=selId==='voyRank'?'rank':'type';
@@ -460,7 +481,7 @@ function renderVoyages(){
   const list=[...voyageFiltered()].sort((a,b)=>(a.signOn||'').localeCompare(b.signOn||''));
   const total=list.reduce((s,v)=>s+(Number(v.days)||0),0);
   document.getElementById('voyFilterInfo').textContent =
-    `Showing ${list.length} of ${state.voyages.length} voyages · ${total} days (${fmtYMD(total)})`;
+    `Showing ${list.length} of ${state.voyages.length} contracts · ${total} days (${fmtYMD(total)})`;
   document.getElementById('voyBody').innerHTML = list.map((v,i)=>`<tr>
     <td>${i+1}</td>
     <td>${esc(v.ship)}</td><td>${esc(v.type)}</td><td>${esc(v.imo||'')}</td><td>${esc(v.officialNo||'')}</td><td>${esc(v.callSign||'')}</td>
@@ -468,7 +489,7 @@ function renderVoyages(){
     <td class="nowrap">${esc(fmtDate(v.signOn))}</td><td class="nowrap">${esc(fmtDate(v.signOff))}</td>
     <td class="right">${esc(v.days??'')}</td>
     <td class="nowrap"><button class="small secondary" onclick="editVoy('${v.id}')">Edit</button> <button class="small danger" onclick="delVoy('${v.id}')">Del</button></td>
-  </tr>`).join('') || '<tr><td colspan="12" class="muted">No voyages match these filters.</td></tr>';
+  </tr>`).join('') || '<tr><td colspan="12" class="muted">No contracts match these filters.</td></tr>';
 }
 function summaryRows(field, emptyLabel){
   const groups=new Map();
@@ -479,7 +500,7 @@ function summaryRows(field, emptyLabel){
   return [...groups.entries()].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])).map(([name,d])=>{
     const p=ymdParts(d);
     return `<tr><td>${esc(name)}</td><td class="right">${p.total}</td><td class="right">${p.years}</td><td class="right">${p.months}</td><td class="right">${p.days}</td></tr>`;
-  }).join('') || `<tr><td colspan="5" class="muted">No voyages.</td></tr>`;
+  }).join('') || `<tr><td colspan="5" class="muted">No contracts.</td></tr>`;
 }
 function renderSummary(){
   const total=state.voyages.reduce((s,v)=>s+(Number(v.days)||0),0);
@@ -492,7 +513,7 @@ function renderSummary(){
 }
 function openVoyForm(v){
   openModal('voyFormPanel');
-  document.getElementById('voyFormTitle').textContent=v?'Edit voyage':'Add voyage';
+  document.getElementById('voyFormTitle').textContent=v?'Edit contract':'Add contract';
   document.getElementById('voyId').value=v?.id||'';
   document.getElementById('voyShip').value=v?.ship||'';
   fillEnumSelect('voyType','voyTypeOther',STANDARD_SHIP_TYPES,v?.type||'');
@@ -508,7 +529,7 @@ function openVoyForm(v){
 }
 function closeVoyForm(){ closeModal('voyFormPanel'); }
 function editVoy(id){ const v=state.voyages.find(x=>x.id===id); if(v) openVoyForm(v); }
-function delVoy(id){ if(!confirm('Delete this voyage?')) return; state.voyages=state.voyages.filter(x=>x.id!==id); save(); renderVoyages(); renderSummary(); renderDashboard(); }
+function delVoy(id){ if(!confirm('Delete this contract?')) return; state.voyages=state.voyages.filter(x=>x.id!==id); save(); renderVoyages(); renderSummary(); renderDashboard(); }
 function autoVoyDays(){ const a=document.getElementById('voyOn').value,b=document.getElementById('voyOff').value; const d=daysBetweenInclusive(a,b); if(d!==null) document.getElementById('voyDays').value=d; }
 function fillCompanySelect(id, value){
   const sel=document.getElementById(id);
@@ -783,7 +804,7 @@ function addCompanyFromSettings(){
   if(!state.companies.includes(v)) state.companies.push(v);
   document.getElementById('newCompany').value=''; save(); renderCompanies(); renderVoyageCompanyFilters();
 }
-function removeCompany(i){ if(!confirm('Remove this company from the list? (Voyage records keep their value.)')) return; state.companies.splice(i,1); save(); renderCompanies(); renderVoyageCompanyFilters(); }
+function removeCompany(i){ if(!confirm('Remove this company from the list? (Contract records keep their value.)')) return; state.companies.splice(i,1); save(); renderCompanies(); renderVoyageCompanyFilters(); }
 
 /* ---- Update intimation (best-effort, offline-safe) ----
    The app fetches version.json from its OWN origin (relative URL), so it

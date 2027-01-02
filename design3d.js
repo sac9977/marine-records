@@ -29,7 +29,7 @@
     if(t.includes('how the count')) return 'book';
     if(t.includes('tax') || t.includes('nre') || t.includes('day counter')) return 'gauge';
     if(t.includes('expiring') || t.includes('document')) return 'file';
-    if(t.includes('voyage')) return 'ship';
+    if(t.includes('voyage') || t.includes('contract')) return 'ship';
     if(t.includes('summary')) return 'layers';
     if(t.includes('travel') || t.includes('presence')) return 'globe';
     if(t.includes('profile')) return 'user';
@@ -199,7 +199,7 @@
       const days = state.voyages.reduce((s,v)=>s+(Number(v.days)||0),0);
       const pt = ymdParts(days);
       seaEl.innerHTML = `
-        <div class="fc-head"><span>Sea service</span><span class="fc-pill">${state.voyages.length} voy</span></div>
+        <div class="fc-head"><span>Sea service</span><span class="fc-pill">${state.voyages.length} contracts</span></div>
         <div style="display:flex;align-items:center;gap:10px;margin-top:9px">
           <div class="mini-tile">${icoSvg('compass')}</div>
           <div style="min-width:0">
@@ -212,7 +212,7 @@
     if(shipEl){
       const v = d.currentVoy;
       shipEl.innerHTML = v ? `
-        <div class="fc-head"><span>Latest voyage</span><span class="fc-pill">${esc(v.days??0)} d</span></div>
+        <div class="fc-head"><span>Latest contract</span><span class="fc-pill">${esc(v.days??0)} d</span></div>
         <div style="display:flex;align-items:center;gap:10px;margin-top:9px">
           <div class="mini-tile">${icoSvg('ship')}</div>
           <div style="min-width:0">
@@ -221,8 +221,8 @@
           </div>
         </div>
         <div class="fc-sub" style="margin-top:6px;font-size:.67rem;color:#526379">${esc(fmtDate(v.signOn))} → ${esc(fmtDate(v.signOff))}</div>` : `
-        <div class="fc-head"><span>Latest voyage</span></div>
-        <div style="font-size:1.02rem;font-weight:800;color:#0a2540;margin-top:8px">No voyages yet</div>`;
+        <div class="fc-head"><span>Latest contract</span></div>
+        <div style="font-size:1.02rem;font-weight:800;color:#0a2540;margin-top:8px">No contracts yet</div>`;
     }
 
     if(docEl){
@@ -1295,7 +1295,7 @@
       };
     }
     hookSave('saveDoc', 'docFormPanel', 'Document saved — logbook & alerts updated', ['docBody']);
-    hookSave('saveVoy', 'voyFormPanel', 'Voyage logged — sea service updated', ['voyBody']);
+    hookSave('saveVoy', 'voyFormPanel', 'Contract logged — sea service updated', ['voyBody']);
     hookSave('saveTravel', 'travelFormPanel', 'Trip saved — NRE day count updated', ['travelBody']);
 
     // Pointer 3D tilt + specular glare on KPI cards

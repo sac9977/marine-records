@@ -1,6 +1,6 @@
 {
   "app": "Marine Passport",
-  "version": "1.0.0",
-  "date": "2027-01-01",
-  "notes": "First packaged release: native macOS .app/.dmg and Windows portable build."
+  "version": "1.1.0",
+  "date": "2027-01-02",
+  "notes": "Documents search field; Voyages (Sailing Experience) renamed to Contract."
 }

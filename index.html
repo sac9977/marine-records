@@ -757,7 +757,7 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
     <div class="nav-indicator" id="navIndicator"></div>
     <button class="active" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard</button>
     <button data-tab="documents" onclick="showTab('documents')">Documents</button>
-    <button data-tab="sailing" onclick="showTab('sailing')">Sailing Experience</button>
+    <button data-tab="sailing" onclick="showTab('sailing')">Contract</button>
     <button data-tab="travel" onclick="showTab('travel')">Travel / NRE Days</button>
     <button data-tab="settings" onclick="showTab('settings')">Settings</button>
   </nav>
@@ -770,10 +770,10 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
     <canvas class="hero-floor" id="floorCanvas" aria-hidden="true"></canvas>
     <div class="hero-copy">
       <div class="eyebrow"><span class="eyebrow-dot"></span> Seafarer Command Deck</div>
-      <h2 class="hero-title">Every voyage, document<br><span>and day ashore.</span></h2>
+      <h2 class="hero-title">Every contract, document<br><span>and day ashore.</span></h2>
       <p class="hero-sub" id="heroSub">Personal marine record — offline, private, on any OS.</p>
       <div class="hero-cta">
-        <button class="btn-mint" type="button" onclick="openVoyForm()">+ Log a voyage</button>
+        <button class="btn-mint" type="button" onclick="openVoyForm()">+ Log a contract</button>
         <button class="btn-glass" type="button" onclick="openDocForm()">+ Upload document</button>
       </div>
       <div class="hero-meta">
@@ -792,8 +792,8 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
       </div>
       <i class="sat s1" aria-hidden="true"></i><i class="sat s2" aria-hidden="true"></i><i class="sat s3" aria-hidden="true"></i>
       <div class="float-card fc-nre" id="heroNreCard" role="button" tabindex="0" data-goto="travel" aria-label="Tax residency days — open Travel / NRE Days"></div>
-      <div class="float-card fc-sea" id="heroSeaCard" role="button" tabindex="0" data-goto="sailing" aria-label="Sea service — open Sailing Experience"></div>
-      <div class="float-card fc-ship" id="heroShipCard" role="button" tabindex="0" data-goto="sailing" aria-label="Latest voyage — open Sailing Experience"></div>
+      <div class="float-card fc-sea" id="heroSeaCard" role="button" tabindex="0" data-goto="sailing" aria-label="Sea service — open Contract"></div>
+      <div class="float-card fc-ship" id="heroShipCard" role="button" tabindex="0" data-goto="sailing" aria-label="Latest contract — open Contract"></div>
       <div class="float-card fc-doc" id="heroDocCard" role="button" tabindex="0" data-goto="documents" aria-label="Document alerts — open Documents"></div>
     </div>
   </section>
@@ -805,8 +805,8 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
       <div class="table-wrap"><table id="dashDocs"><thead><tr><th>Document</th><th>No.</th><th>Expiry</th><th>Days left</th><th>Status</th></tr></thead><tbody></tbody></table></div>
     </div>
     <div class="panel">
-      <h2>Current / last voyage</h2>
-      <div id="dashVoyage" class="smallnote">No voyages.</div>
+      <h2>Current / last contract</h2>
+      <div id="dashVoyage" class="smallnote">No contracts.</div>
       <div class="hr"></div>
       <h2>Tax / residency day counter</h2>
       <div id="dashNre" class="smallnote">Configure in Settings.</div>
@@ -834,10 +834,12 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
             <option value="unlimited">Unlimited / NA</option>
           </select>
         </div>
+        <div class="field"><label>Search</label><input id="docSearch" type="search" placeholder="Name, number, notes…" autocomplete="off" oninput="renderDocuments()" onsearch="renderDocuments()"></div>
         <button onclick="openDocForm()">+ Add document</button>
       </div>
     </div>
     <div id="docBanner"></div>
+    <div id="docSearchInfo" class="smallnote" style="margin:0 0 8px;overflow-wrap:anywhere"></div>
     <div class="table-wrap"><table>
       <thead><tr><th>#</th><th>Document</th><th>Number</th><th>Issued</th><th>Validity (yrs)</th><th>Expiry</th><th>Days left</th><th>Status</th><th></th></tr></thead>
       <tbody id="docBody"></tbody>
@@ -871,15 +873,15 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
   <div class="panel">
     <div class="toolbar">
       <div>
-        <h2 style="margin:0">Sailing Experience</h2>
-        <div class="smallnote">Every rank and vessel type in one place. Days are calculated from sign-on/sign-off (inclusive) but can be overridden.</div>
+        <h2 style="margin:0">Contract</h2>
+        <div class="smallnote">One row per contract (sign-on to sign-off). Every rank and vessel type in one place; days are calculated inclusively but can be overridden.</div>
       </div>
       <div class="row">
         <div class="field"><label>Ship type</label><select id="voyTypeFilter" onchange="renderVoyages()"></select></div>
         <div class="field"><label>Rank</label><select id="voyRankFilter" onchange="renderVoyages()"></select></div>
         <div class="field"><label>Company</label><select id="voyCompanyFilter" onchange="renderVoyages()"></select></div>
-        <div class="field"><label>Search</label><input id="voySearch" placeholder="Ship, IMO, call sign…" oninput="renderVoyages()"></div>
-        <button onclick="openVoyForm()">+ Add voyage</button>
+        <div class="field"><label>Search</label><input id="voySearch" type="search" placeholder="Ship, IMO, call sign…" autocomplete="off" oninput="renderVoyages()" onsearch="renderVoyages()"></div>
+        <button onclick="openVoyForm()">+ Add contract</button>
       </div>
     </div>
     <div id="voyFilterInfo" class="smallnote" style="margin-bottom:10px"></div>
@@ -890,7 +892,7 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
   </div>
   <div class="panel">
     <h2>Career summary (auto-calculated)</h2>
-    <div class="smallnote" style="margin-bottom:12px">Totals across all voyages, grouped by rank, ship type and company — whatever you record. Years = 365 days, months = 30 days.</div>
+    <div class="smallnote" style="margin-bottom:12px">Totals across all contracts, grouped by rank, ship type and company — whatever you record. Years = 365 days, months = 30 days.</div>
     <div class="summary-grid">
       <div><h3 style="margin:0 0 8px">Total sailing</h3><div class="table-wrap"><table><thead><tr><th>Period</th><th class="right">Total days</th><th class="right">Y</th><th class="right">M</th><th class="right">D</th></tr></thead><tbody id="summaryTotal"></tbody></table></div></div>
       <div><h3 style="margin:0 0 8px">By rank</h3><div class="table-wrap"><table><thead><tr><th>Rank</th><th class="right">Days</th><th class="right">Y</th><th class="right">M</th><th class="right">D</th></tr></thead><tbody id="summaryRank"></tbody></table></div></div>
@@ -899,7 +901,7 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
     </div>
   </div>
   <div class="panel form-modal" id="voyFormPanel" role="dialog" aria-modal="true">
-    <h2 id="voyFormTitle">Add voyage</h2>
+    <h2 id="voyFormTitle">Add contract</h2>
     <input type="hidden" id="voyId">
     <div class="row">
       <div class="field" style="min-width:220px"><label>Ship name</label><input id="voyShip"></div>
@@ -1025,7 +1027,7 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
   </div>
   <div class="panel">
     <h2>Companies</h2>
-    <div class="smallnote" style="margin-bottom:8px">Used in Sailing Experience. Add the companies you sail with.</div>
+    <div class="smallnote" style="margin-bottom:8px">Used in Contract (sea service). Add the companies you sail with.</div>
     <div id="companyList"></div>
     <div class="row" style="margin-top:10px">
       <div class="field"><label>New company</label><input id="newCompany"></div>
@@ -1062,4 +1064,4 @@ html[data-motion="off"] .utc-dot, html[data-motion="off"] .eyebrow-dot{box-shado
 <script src="app.js"></script>
 <script src="earth.js"></script>
 <script src="design3d.js"></script>
-<div class="footer">Marine Passport v<span id="footVersion">1.0.0</span> — self-contained offline app. Data stays in your browser; export a JSON backup to move between devices. Dates shown as DD-MMM-YYYY.</div>
+<div class="footer">Marine Passport v<span id="footVersion">1.1.0</span> — self-contained offline app. Data stays in your browser; export a JSON backup to move between devices. Dates shown as DD-MMM-YYYY.</div>

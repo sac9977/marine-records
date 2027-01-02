@@ -28,11 +28,13 @@ between devices — the JSON export embeds attached files as base64.
 ## Features
 
 - **Documents** — CDC/passport/license etc. with issue, validity and expiry;
-  6 / 3 / 1-month early-expiry warnings; upload PDF/image attachments; every renewal
-  keeps the previous version (and its file) in a per-document history.
-- **Sailing experience** — universal voyage log (ship, type, IMO, official no.,
-  call sign, rank, company — companies are user-addable), auto day counts,
-  totals by rank / ship type / company in years-months-days.
+  6 / 3 / 1-month early-expiry warnings; live text **Search** (name, number, notes,
+  dates, status — combinable with the status filter); upload PDF/image attachments;
+  every renewal keeps the previous version (and its file) in a per-document history.
+- **Contract (sea service)** — one row per contract on board (ship, type, IMO,
+  official no., call sign, rank, company — companies are user-addable), auto day
+  counts, totals by rank / ship type / company in years-months-days. Stored in
+  `state.voyages` (field name unchanged for backup compatibility).
 - **Travel & tax residency** — entry/exit tracking with days-outside computed
   strictly between departure and arrival; contracts overlapping two financial years
   are split automatically per year; configurable rule (country, required days,
